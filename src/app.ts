@@ -1,3 +1,5 @@
+import { mount } from "./transport.ts";
+import { allergen } from "./allergens.ts";
 import {
   randomUUID,
   randomBytes,
@@ -21,29 +23,6 @@ const centres = {
   Pune: [18.5204, 73.8567],
 };
 const text = z.string().trim().min(1).max(120);
-const aliases: Record<string, string> = {
-  peanuts: "peanut",
-  milk: "dairy",
-  lactose: "dairy",
-  eggs: "egg",
-  tree_nuts: "tree_nut",
-  soya: "soy",
-  wheat: "gluten",
-};
-const allergen = text
-  .transform((s) => s.toLowerCase().replace(/[ -]+/g, "_"))
-  .transform((s) => (Object.hasOwn(aliases, s) ? aliases[s] : s))
-  .pipe(
-    z.enum([
-      "peanut",
-      "dairy",
-      "egg",
-      "tree_nut",
-      "soy",
-      "shellfish",
-      "gluten",
-    ]),
-  );
 const base = z.strictObject({
   city: z.enum(cities),
   diet: diets,
@@ -209,6 +188,7 @@ export function createApp(db: Database) {
     if (!row) throw new Failure(401, "UNAUTHORIZED");
     res.json(row);
   });
+  mount(app, db, async (req) => (await principal(db.query, req)).id);
   const handler: ErrorRequestHandler = (err, _req, res, _next) => {
     if (err instanceof Failure)
       res.status(err.status).json({ error: err.message });

@@ -27,3 +27,27 @@ CREATE INDEX IF NOT EXISTS expiry ON sessions(expires);
 CREATE OR REPLACE VIEW active_profiles AS
  SELECT digest,id,email,profile,version FROM sessions JOIN accounts ON accounts.id=sessions.owner
  WHERE expires>now();
+
+CREATE TABLE IF NOT EXISTS carts(
+ owner uuid PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
+ version integer NOT NULL DEFAULT 0,
+ quantities jsonb NOT NULL DEFAULT '{}',
+ restrictions jsonb NOT NULL DEFAULT '{}'
+);
+CREATE TABLE IF NOT EXISTS previews(
+ digest text PRIMARY KEY,
+ owner uuid NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+ cart_version int NOT NULL, profile_version int NOT NULL,
+ snapshot text NOT NULL, expires timestamptz NOT NULL,
+ challenge text, consumed boolean NOT NULL DEFAULT false,
+ UNIQUE(owner,digest)
+);
+CREATE INDEX IF NOT EXISTS preview_expiry ON previews(expires);
+CREATE TABLE IF NOT EXISTS orders(
+ id uuid PRIMARY KEY, owner uuid NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+ preview text NOT NULL UNIQUE, receipt jsonb NOT NULL,
+ placed_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+ step_ms int NOT NULL CHECK(step_ms>0), cancelled boolean NOT NULL DEFAULT false,
+ FOREIGN KEY(owner,preview) REFERENCES previews(owner,digest)
+);
+CREATE INDEX IF NOT EXISTS history ON orders(owner,placed_at DESC);
