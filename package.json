@@ -1,0 +1,33 @@
+{
+  "name": "twiggy-genie",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "dependencies": {
+    "@electric-sql/pglite": "0.6.4",
+    "csv-parse": "7.0.3",
+    "express": "5.3.0",
+    "express-rate-limit": "8.7.6",
+    "fflate": "0.8.4",
+    "helmet": "9.0.0",
+    "pg": "8.23.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@types/express": "5.0.6",
+    "@types/node": "24.19.5",
+    "@types/pg": "8.23.1",
+    "prettier": "3.10.3",
+    "typescript": "7.1.2"
+  },
+  "scripts": {
+    "seed": "node src/seed.ts",
+    "dev": "node src/server.ts",
+    "test": "node --test tests/*.ts",
+    "build": "tsc",
+    "start": "node dist/src/server.js",
+    "check": "prettier --check src tests && biome lint src tests && tsc --noEmit",
+    "prepare": "git config --local core.hooksPath .githooks || true"
+  }
+}
