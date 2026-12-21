@@ -18,5 +18,26 @@ Each account has a unique UUID, optional login pair and versioned profile. Each 
 
 The seed validates CSV parity, 20 restaurants per city, 25 dishes per restaurant, exact IDs, coordinates, prices and structured tags. The 430 zero-spice values are retained despite the README range. Descriptions remain untrusted text. Expected outcomes stay outside runtime tables.
 
-## Planned checkout
-Both Genie and external clients will call authenticated Streamable HTTP MCP. Filter using structured tags and apply the same checks again at mutation, preview and placement. Use one restaurant per cart. Preview binds a random single-use token to owner, cart and profile versions, total, address and expiry. Lock and revalidate in a transaction. Require a separate high-value acknowledgement above ₹2,000. External clients must obtain human consent. Persist simulated timestamps for PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED and restrict cancellation to early stages.
+## Ordering
+
+```mermaid
+flowchart TD
+  MCP[Streamable HTTP] --> Auth[Bearer authentication]
+  REST[REST routes] --> Auth
+  Auth --> Commerce[Strict shared commerce contracts]
+  Commerce --> Discovery[Search and menu]
+  Commerce --> Cart[Versioned cart]
+  Cart --> Preview[Five-minute preview]
+  Preview --> Check[Revalidate under row locks]
+  Check -->|Above ₹2000| Challenge[Second consent]
+  Challenge --> Check
+  Check -->|Authorized| Order[Simulated order]
+```
+
+The SDK server and transport live for one HTTP request. The user comes from the active session, never tool arguments. A transaction locks the account before reading its cart. This serializes mutations and profile edits per owner. Cart lines map original dish IDs to quantities. A failed mutation rolls back. Cart restrictions can only narrow the saved policy and reset on emptying the cart. Menu and discovery apply their supplied filters plus profile rules. Pass conversational restrictions explicitly across calls.
+
+The server locks the selected dishes and restaurants in shared mode. It computes travel minutes as ceil(60 × Haversine km / 25), assuming 25 km/h with no routing or traffic data. ETA adds prep minutes. For one restaurant the slowest line determines the cart ETA. The estimated field flags the fallback city centre. All prices use integer rupees, no fees. Dataset is_open controls availability.
+
+A preview stores a digest of a random 256-bit secret and a fingerprint of the complete validated receipt. Cart and profile versions bind edits, even if a user restores previous values. Above ₹2,000 the first placement returns a new challenge whose digest is stored on that preview. A fresh explicit acknowledgement is required. The transaction revalidates tags, availability, price, deadline, ownership and expiry. Consuming the preview, inserting a unique order and emptying the cart commit together. Retries fail safely without a duplicate purchase.
+
+Orders store the original receipt, placement timestamp, simulation interval and cancellation flag. Reads derive PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED from database time, so no in-memory timer is needed. Cancellation locks the order and is restricted to the first two stages. ORDER_STEP_MS defaults to 30000 and is captured per order.
