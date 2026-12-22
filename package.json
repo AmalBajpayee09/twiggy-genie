@@ -5,13 +5,19 @@
   "version": "0.1.0",
   "dependencies": {
     "@electric-sql/pglite": "0.6.4",
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@fontsource-variable/fraunces": "5.3.2",
     "@modelcontextprotocol/sdk": "1.32.3",
     "csv-parse": "7.0.3",
     "express": "5.3.0",
     "express-rate-limit": "8.7.6",
     "fflate": "0.8.4",
     "helmet": "9.0.0",
+    "lucide-react": "1.95.0",
     "pg": "8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.188.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
@@ -19,16 +25,23 @@
     "@types/express": "5.0.6",
     "@types/node": "24.19.5",
     "@types/pg": "8.23.1",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.188.0",
+    "esbuild": "0.28.2",
+    "playwright": "1.66.1",
     "prettier": "3.10.3",
     "typescript": "7.1.2"
   },
   "scripts": {
     "seed": "node src/seed.ts",
-    "dev": "node src/server.ts",
+    "dev": "node scripts/web.mjs && node src/server.ts",
     "test": "node --test tests/*.ts",
-    "build": "tsc",
+    "build": "tsc && tsc -p web && node scripts/web.mjs",
     "start": "node dist/src/server.js",
-    "check": "prettier --check src tests && biome lint src tests && tsc --noEmit",
-    "prepare": "git config --local core.hooksPath .githooks || true"
+    "check": "prettier --check src tests web scripts && biome lint src tests web scripts && tsc --noEmit && tsc -p web",
+    "prepare": "git config --local core.hooksPath .githooks || true",
+    "model": "node scripts/model.mjs",
+    "browser": "node scripts/browser.mjs"
   }
 }
