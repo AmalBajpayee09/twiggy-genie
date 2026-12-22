@@ -38,3 +38,5 @@ jobs:
         run: node --test tests/commerce.ts
         env:
           TEST_DATABASE_URL: postgresql://postgres@127.0.0.1:5432/postgres
+      - name: Desktop and mobile browser journeys
+        run: CHROME_BIN=$(command -v google-chrome) npm run browser

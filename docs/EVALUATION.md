@@ -6,4 +6,8 @@ Run npm ci, npm run check, npm run build, npm audit and npm test. The normal sui
 - Inspector CLI 2.20.0 listed ten tools and added D0001, previewed and placed a simulated ₹343 order against the compiled local server.
 - The first SDK run failed because the success-only schema rejected structured errors. Each output now admits its success object or a strict error object. The test asserts that a missing confirmation is rejected without a client schema exception.
 
-No live deployment, agent or official 40-intent evaluation yet. These numbers are software tests. Agent task success, model latency, token cost and hidden-test results remain unknown.
+## Day 3 checks
+- 28/28 passed on PGlite including five agent tests. The independent PostgreSQL run passed 16/16 commerce and MCP tests.
+- All five agent tests passed again with TEST_MODEL=1 on Linux x64. One measured spicy dosa turn took 2,451 ms, reported 300 tokens, made two MCP calls and streamed model output. This is one local sample. No paid API calls.
+- Playwright exercised the compiled app in Chromium at 1366 × 850 and 390 × 844 with local inference. Both passed signup, profile, login, search, cart edits, chat suggestions, consent, tracking, refresh and cancellation. The small viewport requests reduced motion.
+- CI exercises basic mode without downloading model weights. Local model testing is separate. The official 40-intent evaluation and public hosting tests remain pending.

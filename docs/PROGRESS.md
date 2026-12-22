@@ -10,4 +10,5 @@
 ## Day 2 scope · 22 Dec IST
 Local commits e33ba68 and 305daf2 cover commerce and the second database test run. GitHub commits e4d7be1 and 6d27fea have matching trees. See docs/EVALUATION.md for the verified local results. The MCP endpoint is ready to run locally. Remote hosting and production proxy behavior are unverified.
 
-Next session: integrate a tool-calling provider through the authenticated MCP client, retain request constraints across turns, stream sanitized events and require explicit human consent for each preview and high-value challenge. Build responsive chat, discovery, cart and tracking, then test multi-turn edits and memory reset. No unattended execution has been scheduled.
+## Day 3 scope · 22 Dec IST
+Implemented local Qwen search and streaming, multi-turn ordering over authenticated MCP, interactive 3D scenes, profile and cart controls, live simulated order updates and resettable preferences. See EVALUATION.md for repeatable checks. Next up are the official 40 intents, bonus features and deployment verification. Plan separate capacity for inference when hosting. No unattended execution scheduled.
