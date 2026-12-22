@@ -30,6 +30,9 @@ const stages = [
   "OUT_FOR_DELIVERY",
   "DELIVERED",
 ];
+export function statusFor(cancelled: boolean, step: number) {
+  return cancelled ? "CANCELLED" : stages[Math.max(0, Math.min(4, step))];
+}
 export async function track(
   q: Query,
   owner: string,
@@ -58,10 +61,7 @@ export async function track(
     receipt: row.receipt,
     placed_at: row.placed_at.toISOString(),
     simulated: true,
-    status:
-      cancel || row.cancelled
-        ? "CANCELLED"
-        : stages[Math.max(0, Math.min(4, time.step))],
+    status: statusFor(cancel || row.cancelled, time.step),
   };
 }
 export async function place(

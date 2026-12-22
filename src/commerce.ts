@@ -30,7 +30,11 @@ async function execute(q: Query, user: User, call: Call, step: number) {
   );
   const cart = row as Cart;
   if (call.name === "place_order") return place(q, user, cart, call.args, step);
-  if (call.name === "add_to_cart" || call.name === "preview_order")
+  if (
+    call.name === "add_to_cart" ||
+    call.name === "update_cart_item" ||
+    call.name === "preview_order"
+  )
     cart.restrictions = tighten(cart.restrictions, call.args);
   if (
     call.name !== "view_cart" &&

@@ -1,3 +1,4 @@
+import { chat } from "./chat.ts";
 import { mount } from "./transport.ts";
 import { allergen } from "./allergens.ts";
 import {
@@ -145,9 +146,17 @@ export function createApp(db: Database) {
         const { email, password, profile: p } = signup.parse(req.body);
         const salt = randomBytes(16).toString("hex");
         const hash = `${salt}.${(await key(password, salt)).toString("hex")}`;
-        res
-          .status(201)
-          .json(await register({ ...p, estimated: false }, email, hash));
+        res.status(201).json(
+          await register(
+            {
+              ...p,
+              estimated:
+                p.lat === centres[p.city][0] && p.lng === centres[p.city][1],
+            },
+            email,
+            hash,
+          ),
+        );
       } else {
         const { email, password } = credentials.parse(req.body);
         const [user] = await db.query(
@@ -183,11 +192,25 @@ export function createApp(db: Database) {
     const data = profile.parse(req.body);
     const [row] = await db.query(
       "update accounts set profile=$1,version=version+1 where id=(select id from active_profiles where digest=$2) returning id,email,profile,version",
-      [JSON.stringify({ ...data, estimated: false }), token],
+      [
+        JSON.stringify({
+          ...data,
+          estimated:
+            data.lat === centres[data.city][0] &&
+            data.lng === centres[data.city][1],
+        }),
+        token,
+      ],
     );
     if (!row) throw new Failure(401, "UNAUTHORIZED");
     res.json(row);
   });
+  chat(app, db, async (req) => {
+    const { id, profile, version } = await principal(db.query, req);
+    return { id, profile, version };
+  });
+  app.use(express.static("public"));
+  app.use(express.static("dist/web"));
   mount(app, db, async (req) => (await principal(db.query, req)).id);
   const handler: ErrorRequestHandler = (err, _req, res, _next) => {
     if (err instanceof Failure)

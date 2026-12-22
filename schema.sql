@@ -51,3 +51,9 @@ CREATE TABLE IF NOT EXISTS orders(
  FOREIGN KEY(owner,preview) REFERENCES previews(owner,digest)
 );
 CREATE INDEX IF NOT EXISTS history ON orders(owner,placed_at DESC);
+
+CREATE TABLE IF NOT EXISTS conversations(
+ owner uuid PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
+ turns jsonb NOT NULL DEFAULT '[]', state jsonb NOT NULL DEFAULT '{}',
+ remember boolean NOT NULL DEFAULT true, learn_after timestamptz NOT NULL DEFAULT '-infinity'
+);

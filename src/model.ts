@@ -1,0 +1,150 @@
+import { z } from "zod";
+import type { Dish } from "./contracts.ts";
+export type Usage = {
+  tokens: number;
+  provider: "local" | "rules" | "unavailable";
+  streamed: boolean;
+};
+const selection = z.strictObject({ query: z.string().max(80) });
+async function request(body: object, signal: AbortSignal) {
+  const response = await fetch("http://127.0.0.1:8491/v1/chat/completions", {
+    method: "POST",
+    redirect: "error",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "qwen3",
+      temperature: 0,
+      max_tokens: 96,
+      ...body,
+    }),
+    signal: AbortSignal.any([signal, AbortSignal.timeout(12000)]),
+  });
+  if (!response.ok || !response.body) throw Error("MODEL_UNAVAILABLE");
+  return response;
+}
+export async function plan(text: string, usage: Usage, signal: AbortSignal) {
+  if (process.env.GENIE_MODEL === "off") return;
+  try {
+    const res = await request(
+      {
+        messages: [
+          {
+            role: "system",
+            content:
+              "Call search_restaurants with requested food query or empty string for general searches. No commentary.",
+          },
+          { role: "user", content: text },
+        ],
+        tools: [
+          {
+            type: "function",
+            function: {
+              name: "search_restaurants",
+              parameters: {
+                type: "object",
+                properties: { query: { type: "string" } },
+                required: ["query"],
+                additionalProperties: false,
+              },
+            },
+          },
+        ],
+        parallel_tool_calls: false,
+        tool_choice: "required",
+      },
+      signal,
+    );
+    const result = await res.json();
+    usage.tokens += result.usage?.total_tokens ?? 0;
+    const tool = result.choices[0].message.tool_calls[0].function;
+    if (tool.name !== "search_restaurants") throw Error();
+    const args = selection.parse(JSON.parse(tool.arguments));
+    usage.provider = "local";
+    return args;
+  } catch {
+    usage.provider = "unavailable";
+    return;
+  }
+}
+
+// Constrain streamed text to verified menu facts. Neither dish text nor model output is executed.
+export async function narrate(
+  d: Dish,
+  usage: Usage,
+  signal: AbortSignal,
+  write: (text: string) => void,
+) {
+  if (usage.provider !== "local") return;
+  const name = d.name.replace(/[^a-zA-Z0-9 ()-]/g, "").trim();
+  const choices = [
+    ["My pick is ", "I’d try ", "Take a look at "],
+    [name],
+    [` for ₹${d.price}`, ` at ₹${d.price}`],
+    [
+      ` with an estimated ${d.eta_minutes}-minute delivery.`,
+      `. Delivery estimate: ${d.eta_minutes} minutes.`,
+      `. Spice level: ${d.spice_level}/5.`,
+    ],
+  ];
+  const grammar =
+    "root ::= " +
+    choices
+      .map((a) => "(" + a.map((x) => JSON.stringify(x)).join(" | ") + ")")
+      .join(" ");
+  const allowed = choices.reduce(
+    (prefixes, a) => prefixes.flatMap((prefix) => a.map((x) => prefix + x)),
+    [""],
+  );
+  let out = "";
+  try {
+    const res = await request(
+      {
+        messages: [
+          {
+            role: "system",
+            content:
+              "Introduce the suggested dish using only the supplied fields. Give price and estimated delivery or spice level.",
+          },
+          {
+            role: "user",
+            content: JSON.stringify({
+              name,
+              price: d.price,
+              eta: d.eta_minutes,
+              spice: d.spice_level,
+            }),
+          },
+        ],
+        grammar,
+        stream: true,
+        stream_options: { include_usage: true },
+      },
+      signal,
+    );
+    const stream = res.body;
+    if (!stream) throw Error();
+    let pending = "";
+    const decoder = new TextDecoder();
+    for await (const chunk of stream) {
+      pending += decoder.decode(chunk, { stream: true });
+      const lines = pending.split("\n");
+      pending = lines.pop() ?? "";
+      for (const line of lines) {
+        if (!line.startsWith("data:") || line.includes("[DONE]")) continue;
+        const event = JSON.parse(line.slice(5));
+        usage.tokens += event.usage?.total_tokens ?? 0;
+        const token = event.choices?.[0]?.delta?.content;
+        if (!token) continue;
+        if (!allowed.some((x) => x.startsWith(out + token))) throw Error();
+        out += token;
+        usage.streamed = true;
+        write(token);
+      }
+    }
+    if (!allowed.includes(out)) throw Error();
+  } catch {
+    usage.provider = "unavailable";
+    if (out)
+      write((allowed.find((x) => x.startsWith(out)) ?? out).slice(out.length));
+  }
+}

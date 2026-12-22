@@ -42,6 +42,7 @@ export const inputs = {
     dish_id: id,
     quantity: z.int().min(0).max(20),
     replacement_id: id.optional(),
+    ...restrictions,
   }),
   clear_cart: z.strictObject({}),
   view_cart: z.strictObject({}),
