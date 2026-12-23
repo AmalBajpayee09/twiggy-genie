@@ -1,3 +1,4 @@
+import { translate } from "./language.ts";
 import { allergen } from "./allergens.ts";
 import type { Args } from "./contracts.ts";
 import { tighten } from "./catalogue.ts";
@@ -13,8 +14,7 @@ const list = new RegExp(
   "g",
 );
 export const normalize = (s: string) =>
-  s
-    .toLowerCase()
+  translate(s)
     .replace(list, (m) =>
       m.replace(/,\s*(?:and |or )?|\s+(?:and|or)\s+/g, " without "),
     )
@@ -48,7 +48,7 @@ export function quantity(s: string) {
     ek: 1,
   };
   const hit = s.match(
-    /(?:^|\b(?:order|for|make it|add|get me|change it to|make that|quantity|just|want|please order|i want)\s+)(\d+|one|two|three|four|five|six|seven|eight|nine|ten|do|teen|ek)\b(?!\s*(?:min|rupee|rs|ke andar))/,
+    /(?:^|\b(?:order|for|make it|add|get me|change it to|make that|quantity|just|want|please order|i want)\s+)(\d+|one|two|three|four|five|six|seven|eight|nine|ten|do|teen|ek)\b(?!\s*(?:min|rupee|rs|ke andar|not))/,
   )?.[1];
   return hit ? (words[hit] ?? Number(hit)) : undefined;
 }

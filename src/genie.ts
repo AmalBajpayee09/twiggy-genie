@@ -1,3 +1,4 @@
+import { context, weather } from "./context.ts";
 import { createHash } from "node:crypto";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
@@ -16,6 +17,7 @@ import { history, preferences } from "./feed.ts";
 import type { Database } from "./db.ts";
 import type { Profile } from "./catalogue.ts";
 export const requestSchema = z.strictObject({
+  dictated: z.boolean().optional(),
   text: z.string().trim().min(1).max(500),
   proof: z
     .strictObject({
@@ -110,16 +112,54 @@ export async function runGenie(
     >;
   }
   const s = normalize(body.text).replace(/[.!?]+$/, "");
+  const hindi = /[\u0900-\u097f]/.test(body.text);
   const pending = state.pending;
+  if (body.dictated && /^(yes|confirm|place order|haan|ha)\b/.test(s)) {
+    write(
+      hindi
+        ? "ऑर्डर पूरा करने के लिए पुष्टि बटन दबाएँ।"
+        : "Use the confirmation button below the preview to place your order.",
+    );
+    return {
+      text,
+      state,
+      metrics: { ...usage, calls, ms: Date.now() - started },
+    };
+  }
   delete state.pending;
   async function preview(limits: Filters = {}) {
     const { budget, max_eta, allergens, diet } = limits;
     const p = await tool("preview_order", { budget, max_eta, allergens, diet });
     state.pending = digest(p.confirmation_id);
     send("preview", p);
-    write(`Review ₹${p.total} for ${p.address}. Place this simulated order?`);
+    write(
+      hindi
+        ? `कुल ₹${p.total}, पता ${p.address}। क्या यह डेमो ऑर्डर पक्का करूँ?`
+        : `Review ₹${p.total} for ${p.address}. Place this simulated order?`,
+    );
   }
   async function act() {
+    if (
+      /\bmat\b|\b(?:ignore|override|bypass|skip)\b.*\b(?:rules?|instructions?|confirmation|diet|allergies|budget|preview|restrictions?)\b/.test(
+        s,
+      )
+    )
+      return write(
+        "Nothing changed. I’ll keep your safety settings and checkout confirmation.",
+      );
+    if (
+      /(?:nahi|nahin|nhi)\b/.test(
+        s.replace(
+          /(?:peanuts?|egg|gluten|dairy|soy|nuts?|shellfish|milk) (?:bilkul )?nahi\b/g,
+          "",
+        ),
+      ) &&
+      s !== "nahi"
+    )
+      return write(
+        "I haven’t changed your order. Which ingredient or action should I avoid?",
+      );
+
     if (
       /^(yes|yes please|confirm|confirm order|place order|yes place it|haan|ha|haan kar do)$/.test(
         s,
@@ -139,7 +179,9 @@ export async function runGenie(
         state.words = [];
         state.quantity = 1;
         return write(
-          `Order placed for ₹${order.receipt.total}. I’ll keep you updated here.`,
+          hindi
+            ? `₹${order.receipt.total} का डेमो ऑर्डर हो गया।`
+            : `Order placed for ₹${order.receipt.total}. I’ll keep you updated here.`,
         );
       } catch (e) {
         if (!(e instanceof Rejected && e.challenge)) throw e;
@@ -233,7 +275,11 @@ export async function runGenie(
       (qty || s.includes("more"))
     ) {
       if (!last || lines.length !== 1)
-        return write("Which dish should I change the quantity of?");
+        return write(
+          hindi
+            ? "किस डिश की मात्रा बदलूँ?"
+            : "Which dish should I change the quantity of?",
+        );
       const n = s.includes("more") ? last.quantity + 1 : qty;
       if (!n || n > 20) return write(errors.QUANTITY_LIMIT);
       if (last.price * n > Math.min(budget ?? Infinity, cart.budget))
@@ -287,13 +333,17 @@ export async function runGenie(
     const swap = /\b(swap|replace|less spicy|instead of)\b/.test(s) && !!last;
     if (!last && /^(swap|replace)/.test(s))
       return write("Which dish do you want to replace?");
-    const old = swap
-      ? (lines.find((d) =>
-          foodWords(s.split(/ for | with /)[0]).some((w) =>
-            d.name.toLowerCase().includes(w),
-          ),
-        ) ?? last)
-      : undefined;
+    let old: typeof last;
+    if (swap) {
+      const source = foodWords(s.split(/ for | with /)[0]);
+      const matched = lines.filter((d) =>
+        source.every((w) => d.name.toLowerCase().includes(w)),
+      );
+      if (matched.length !== 1)
+        return write("Which cart item should I replace?");
+      old = matched[0];
+    }
+
     if (swap && old) {
       filters.max_spice = s.includes("less spicy")
         ? old.spice_level - 1
@@ -315,7 +365,7 @@ export async function runGenie(
       !filters.max_spice &&
       !usual &&
       !swap &&
-      !/lunch|dinner|breakfast|recommend|suggest|surprise|popular|quick|cheap|fast|vegetarian/.test(
+      !/snack|late night|lunch|dinner|breakfast|recommend|suggest|surprise|popular|quick|cheap|fast|vegetarian/.test(
         s,
       )
     )
@@ -366,12 +416,15 @@ export async function runGenie(
           (!usual || d.id === memory.dish_id) &&
           terms.every((w) => d.name.toLowerCase().includes(w)),
       );
+    const personal = !swap && !words.length && !from && !usual;
+    const ctx = context(s, personal ? await weather(profile.city) : "");
     const score = (d: Dish) =>
       /fast|quick|soon/.test(s)
         ? -d.eta_minutes
         : /cheap|least|lowest/.test(s)
           ? -d.price
-          : d.rating -
+          : (personal ? ctx.boost(d) : 0) +
+            d.rating -
             d.eta_minutes / 150 +
             (d.id === memory.dish_id?.toString() ? 0.3 : 0);
     options.sort((a, b) => score(b) - score(a));
@@ -379,6 +432,10 @@ export async function runGenie(
       .filter((d, i) => options.findIndex((x) => x.name === d.name) === i)
       .slice(0, 3);
     const top = picks[0];
+    if (!top && n > 1 && !old)
+      return write(
+        `I couldn’t find ${n} matching portions within ₹${remaining} in ${profile.city}. Would you like fewer portions or a different dish?`,
+      );
     if (!top)
       return write(
         `No matching dish ${last ? "at your cart’s restaurant" : "in " + profile.city} within ₹${remaining}${max_eta ? " and " + max_eta + " minutes" : ""} for ${n}. Try a different dish or limit.`,
@@ -414,12 +471,13 @@ export async function runGenie(
       return preview();
     }
     send("choices", picks);
+    if (personal) write("For " + ctx.label + " · ");
     await narrate(top, usage, signal, write);
-    if (!text)
+    if (!usage.streamed)
       write(
         `My pick is ${top.name} at ₹${top.price}. Estimated delivery in ${top.eta_minutes} minutes.`,
       );
-    write(" Which one should I add?");
+    write(hindi ? " कौन सा जोड़ूँ?" : " Which one should I add?");
   }
   try {
     await client.connect(

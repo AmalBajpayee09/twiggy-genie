@@ -15,14 +15,7 @@ import { z } from "zod";
 import type { Database, Query } from "./db.ts";
 import { cities, diets } from "./data.ts";
 
-const centres = {
-  Bengaluru: [12.9716, 77.5946],
-  Chennai: [13.0827, 80.2707],
-  Delhi: [28.6139, 77.209],
-  Hyderabad: [17.385, 78.4867],
-  Mumbai: [19.076, 72.8777],
-  Pune: [18.5204, 73.8567],
-};
+import { centres } from "./cities.ts";
 const text = z.string().trim().min(1).max(120);
 const base = z.strictObject({
   city: z.enum(cities),
