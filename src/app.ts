@@ -1,3 +1,4 @@
+import { groups } from "./groups.ts";
 import { chat } from "./chat.ts";
 import { mount } from "./transport.ts";
 import { allergen } from "./allergens.ts";
@@ -198,6 +199,7 @@ export function createApp(db: Database) {
     if (!row) throw new Failure(401, "UNAUTHORIZED");
     res.json(row);
   });
+  groups(app, db, async (req) => (await principal(db.query, req)).id);
   chat(app, db, async (req) => {
     const { id, profile, version } = await principal(db.query, req);
     return { id, profile, version };

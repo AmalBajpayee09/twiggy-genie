@@ -57,3 +57,11 @@ CREATE TABLE IF NOT EXISTS conversations(
  turns jsonb NOT NULL DEFAULT '[]', state jsonb NOT NULL DEFAULT '{}',
  remember boolean NOT NULL DEFAULT true, learn_after timestamptz NOT NULL DEFAULT '-infinity'
 );
+
+CREATE TABLE IF NOT EXISTS parties(
+ id uuid PRIMARY KEY, host uuid NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+ invitation text NOT NULL UNIQUE, expires timestamptz NOT NULL,
+ budget int NOT NULL CHECK(budget>0), version int NOT NULL DEFAULT 1,
+ members jsonb NOT NULL, placed uuid REFERENCES orders(id)
+);
+ALTER TABLE previews ADD COLUMN IF NOT EXISTS party uuid REFERENCES parties(id);

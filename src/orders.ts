@@ -9,12 +9,17 @@ const hash = (value: string) =>
 const secret = () => randomBytes(32).toString("base64url");
 const fingerprint = (r: Receipt) => hash(JSON.stringify(r));
 export type User = { id: string; profile: Profile; version: number };
-export async function preview(q: Query, u: User, r: Receipt) {
+export async function preview(
+  q: Query,
+  u: User,
+  r: Receipt,
+  party: string | null = null,
+) {
   if (!r.items.length) throw new Rejected("EMPTY_CART");
   const confirmation_id = secret();
   const [row] = await q(
-    "INSERT INTO previews(digest,owner,cart_version,profile_version,snapshot,expires) VALUES($1,$2,$3,$4,$5,clock_timestamp()+interval '5 minutes') RETURNING expires",
-    [hash(confirmation_id), u.id, r.version, u.version, fingerprint(r)],
+    "INSERT INTO previews(digest,owner,cart_version,profile_version,snapshot,party,expires) VALUES($1,$2,$3,$4,$5,$6,clock_timestamp()+interval '5 minutes') RETURNING expires",
+    [hash(confirmation_id), u.id, r.version, u.version, fingerprint(r), party],
   );
   return {
     ...r,
@@ -70,13 +75,15 @@ export async function place(
   c: Cart,
   args: Args<"place_order">,
   step: number,
+  party: string | null = null,
 ) {
   const key = hash(args.confirmation_id);
   const [token] = await q(
     "SELECT *,expires<=clock_timestamp() AS expired FROM previews WHERE digest=$1 AND owner=$2 FOR UPDATE",
     [key, u.id],
   );
-  if (!token || token.consumed) throw new Rejected("CONFIRMATION_REQUIRED");
+  if (!token || token.party !== party || token.consumed)
+    throw new Rejected("CONFIRMATION_REQUIRED");
   if (token.expired) throw new Rejected("CONFIRMATION_EXPIRED");
   if (token.cart_version !== c.version || token.profile_version !== u.version)
     throw new Rejected("CART_CHANGED");
@@ -109,6 +116,6 @@ export async function place(
     [id, u.id, key, JSON.stringify(r), step],
   );
   c.quantities = {};
-  await save(q, u.id, c);
+  if (!party) await save(q, u.id, c);
   return track(q, u.id, id);
 }

@@ -5,20 +5,11 @@ import { randomUUID } from "node:crypto";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { createApp } from "../src/app.ts";
-import { connect } from "../src/db.ts";
+import { isolated } from "./helpers/isolation.ts";
 import { seed } from "../src/data.ts";
 import { distance } from "../src/catalogue.ts";
 import { inputs, outputs, type Tool } from "../src/contracts.ts";
-// A dedicated schema isolates the networked PostgreSQL suite from existing data.
-const url = process.env.TEST_DATABASE_URL;
-const schema = `test_${randomUUID().replaceAll("-", "")}`;
-const admin = url ? await connect(url) : undefined;
-const scoped = url ? new URL(url) : undefined;
-if (admin && scoped) {
-  await admin.query(`CREATE SCHEMA ${schema}`);
-  scoped.searchParams.set("options", `-c search_path=${schema}`);
-}
-const db = await connect(scoped?.toString() ?? "", "memory://");
+const { db, cleanup } = await isolated();
 const server = createApp(db).listen(0, "127.0.0.1");
 let root = "";
 before(async () => {
@@ -30,11 +21,7 @@ before(async () => {
 });
 after(async () => {
   server.close();
-  await db.close();
-  if (admin) {
-    await admin.query(`DROP SCHEMA ${schema} CASCADE`);
-    await admin.close();
-  }
+  await cleanup();
 });
 const base = {
   diet: "veg",

@@ -46,6 +46,30 @@ try {
       await click("Send message");
     };
     try {
+      await page.addInitScript(() => {
+        // Exercise our UI boundary without recording audio or requiring cloud speech.
+        window.SpeechRecognition = class {
+          start() {
+            this.onstart();
+            this.onresult({ results: [[{ transcript: "एक डोसा" }]] });
+            this.onend();
+          }
+          abort() {}
+        };
+        Object.defineProperty(window, "speechSynthesis", {
+          value: {
+            cancel() {},
+            speak(u) {
+              document.body.dataset.said = u.text;
+            },
+          },
+        });
+        window.SpeechSynthesisUtterance = class {
+          constructor(text) {
+            this.text = text;
+          }
+        };
+      });
       await page.goto(site);
       await page.locator(".prompts button:enabled").first().waitFor();
       assert.ok(
@@ -60,6 +84,20 @@ try {
         await click("Pause animation");
         await click("Play animation");
       }
+      await click("Voice controls");
+      await page.getByLabel("Speech language").selectOption("hi-IN");
+      await click("Record");
+      assert.equal(
+        await page.getByLabel("Message Genie").inputValue(),
+        "एक डोसा",
+      );
+      assert.equal(await page.locator(".receipt").count(), 0);
+      await click("Read replies");
+      await click("Voice controls");
+      await send("डोसा सुझाओ");
+      await page.locator("body[data-said] .cards").first().waitFor();
+      await page.reload();
+      await page.locator(".prompts button:enabled").first().waitFor();
       await click("Sign in");
       await click("New here? Create an account");
       const email = `${randomUUID()}@example.invalid`,
@@ -115,7 +153,12 @@ try {
       await page.locator(".receipt").waitFor();
       await shot("preview");
       assert.equal(
-        (await db.query("select id from orders where not cancelled")).length,
+        (
+          await db.query(
+            "select id from orders where owner=(select id from accounts where email=$1)",
+            [email],
+          )
+        ).length,
         0,
       );
       await page.locator(".receipt .primary").click();
@@ -138,6 +181,35 @@ try {
           () => document.documentElement.scrollWidth <= window.innerWidth + 1,
         ),
       );
+      await click("Group");
+      await page.getByLabel("Your display name").fill("Host");
+      await click("Create group");
+      const link = await page.getByLabel("Invitation link").inputValue();
+      const friend = await browser.newPage({ viewport: { width, height } });
+      try {
+        await friend.goto(link);
+        await friend.getByLabel("Your display name").fill("Friend");
+        await friend.getByRole("button", { name: "Join group" }).click();
+        await friend.getByRole("button", { name: "+ Add" }).first().click();
+        await page
+          .locator(".seat")
+          .filter({ hasText: "Friend" })
+          .filter({ hasText: "1 ×" })
+          .waitFor();
+        assert.equal(await friend.getByText("Review group order").count(), 0);
+        await click("Review group order");
+        await page.locator(".groupReview").waitFor();
+        await shot("group");
+        assert.ok(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= window.innerWidth + 1,
+          ),
+        );
+        await page.getByRole("button", { name: /Place group order/ }).click();
+        await friend.getByText("Order placed", { exact: true }).waitFor();
+      } finally {
+        await friend.close();
+      }
       console.log("Browser journey passed", width, height);
     } catch (e) {
       console.error(

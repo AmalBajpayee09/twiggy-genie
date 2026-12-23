@@ -1,3 +1,4 @@
+import { Voice } from "./voice.tsx";
 import { useEffect, useRef, useState } from "react";
 import {
   Clock3,
@@ -78,6 +79,7 @@ export function Art() {
 }
 export function Composer({ ask, busy }: { ask: Ask; busy: boolean }) {
   const [value, set] = useState("");
+  const [dictated, dictate] = useState(false);
   return (
     <form
       className="composer"
@@ -88,7 +90,8 @@ export function Composer({ ask, busy }: { ask: Ask; busy: boolean }) {
           e.currentTarget.querySelector("input")?.focus();
           return;
         }
-        ask(value.trim());
+        ask(value.trim(), dictated ? { dictated: true } : {});
+        dictate(false);
         set("");
       }}
     >
@@ -100,6 +103,13 @@ export function Composer({ ask, busy }: { ask: Ask; busy: boolean }) {
         placeholder="Tell Genie what you’re craving…"
         value={value}
         onChange={(e) => set(e.target.value)}
+      />
+      <Voice
+        busy={busy}
+        set={(v) => {
+          set(v);
+          dictate(true);
+        }}
       />
       <button type="submit" aria-label="Send message" disabled={busy}>
         {busy ? <span className="spin" /> : <ArrowUp size={24} />}

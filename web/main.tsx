@@ -1,3 +1,6 @@
+import { Group } from "./group.tsx";
+import { Users } from "lucide-react";
+import { speak } from "./voice.tsx";
 import { createRoot } from "react-dom/client";
 import { useCallback, useState, useEffect, useRef } from "react";
 import {
@@ -60,9 +63,11 @@ const initial: Profile = {
   lng: 77.5946,
   allergens: [],
 };
-const nav = ["Genie", "Discover", "Orders"];
+const nav = ["Genie", "Discover", "Orders", "Group"];
 function App() {
-  const [page, go] = useState("Genie"),
+  const [page, go] = useState(
+      location.hash.startsWith("#join=") ? "Group" : "Genie",
+    ),
     [dialog, open] = useState(""),
     [profile, setProfile] = useState(initial),
     [member, setMember] = useState(false);
@@ -187,7 +192,7 @@ function App() {
         high_value_ack: preview.high_value_ack,
       };
     setBusy(true);
-    show(undefined);
+    if (!extra.dictated) show(undefined);
     open("");
     go("Chat");
     if (page !== "Chat") window.scrollTo(0, 0);
@@ -202,6 +207,7 @@ function App() {
       timer = setTimeout(() => c.abort(), 42000);
     try {
       await stream("genie", req, c.signal, (event, value) => {
+        if (event === "tool" && extra.dictated) show(undefined);
         if (event === "tool")
           current = {
             ...current,
@@ -232,6 +238,7 @@ function App() {
           };
         log((t) => [...t.slice(0, -1), current]);
       });
+      speak(current.answer);
       if (!current.mode)
         throw Error("Reply interrupted. Review your cart before retrying.");
     } catch (e) {
@@ -317,6 +324,8 @@ function App() {
                   <Sparkles />
                 ) : i === 1 ? (
                   <Utensils />
+                ) : i === 3 ? (
+                  <Users />
                 ) : (
                   <ReceiptText />
                 )}
@@ -589,6 +598,7 @@ function App() {
             {cartBox}
           </div>
         )}
+        {page === "Group" && ready && <Group profile={profile} />}
         {page === "Discover" && (
           <section className="subpage">
             <div className="eyebrow">
