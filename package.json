@@ -42,6 +42,7 @@
     "check": "prettier --check src tests web scripts && biome lint src tests web scripts && tsc --noEmit && tsc -p web",
     "prepare": "git config --local core.hooksPath .githooks || true",
     "model": "node scripts/model.mjs",
-    "browser": "node scripts/browser.mjs"
+    "browser": "node scripts/browser.mjs",
+    "evaluate": "node scripts/evaluate.mjs"
   }
 }

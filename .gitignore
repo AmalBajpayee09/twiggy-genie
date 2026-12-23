@@ -6,3 +6,4 @@ dist/
 *.zip
 *.log
 twiggy_genie_v1/
+/intents-report.json

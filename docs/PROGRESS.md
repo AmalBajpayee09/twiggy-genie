@@ -12,3 +12,6 @@ Local commits e33ba68 and 305daf2 cover commerce and the second database test ru
 
 ## Day 3 scope · 22 Dec IST
 Implemented local Qwen search and streaming, multi-turn ordering over authenticated MCP, interactive 3D scenes, profile and cart controls, live simulated order updates and resettable preferences. See EVALUATION.md for repeatable checks. Next up are the official 40 intents, bonus features and deployment verification. Plan separate capacity for inference when hosting. No unattended execution scheduled.
+
+## Day 4 scope · 23 Dec IST
+Voice controls, common Hindi and Hinglish inputs, group ordering, contextual ranking and all 40 official evaluations are implemented. Five cases remain unmet. See EVALUATION.md. Public hosting, remote MCP checks, physical audio testing and deployed re-evaluation remain pending. No paid services provisioned.

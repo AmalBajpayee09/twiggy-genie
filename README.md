@@ -63,3 +63,17 @@ See [all ten tools and consent flow](docs/MCP_TOOLS.md). An explicit request can
 
 ## Verification
 23 distinct local tests passed. The 16 commerce and MCP tests also passed against PostgreSQL 17.12. Inspector discovered ten tools and placed a simulated ₹343 order. The official TypeScript SDK client invoked all ten. [Test evidence and reproduction](docs/EVALUATION.md). Official agent evaluation has not started. See [progress](docs/PROGRESS.md), [scope](docs/REQUIREMENTS_MATRIX.md), [architecture](ARCHITECTURE.md) and [AI usage](docs/AI_USAGE_LOG.md).
+
+## Voice, recommendations and group orders
+
+After upgrading, stop the app, rerun `npm run seed`, build and restart. Use the microphone button in a secure context (localhost or HTTPS), choose English or Hindi and tap Record. Check the editable transcript before sending. Dictated confirmations require a separate button press. Read replies is optional. Speech support depends on the browser and OS. Browser speech services may process audio remotely. Use the keyboard when unavailable. Examples include “Bhai kuch spicy khana suggest kar 250 ke andar”, “पहला जोड़ो” and “Do kar de, lekin peanut bilkul nahi hona chahiye”. Language support covers common food terms and phrasings. Complex sentences may need clarification.
+
+General suggestions rank eligible items using Indian meal periods, previous orders, ETA and city-level conditions from [Open-Meteo](https://open-meteo.com/). The server caches responses for ten minutes and falls back to time and preferences after a 1.5 second timeout. Set WEATHER=off to disable external weather calls. No account identifiers or delivery addresses go to the weather provider.
+
+Open Group, choose a name and budget and copy the invitation to another session. For local testing use a separate incognito window on the same machine. A localhost link needs a reachable deployment to work on other devices. Invitations expire after 30 minutes. Up to 12 people share one kitchen, with combined restrictions on all items. Each member edits only their selections. The host reviews and confirms the simulated order and tracks it in Orders. Closing the group panel does not remove contributions.
+
+## Official evaluation · 23 December 2026
+
+Run `npm run model` and then `npm run evaluate` in a second terminal. The runner uses a fresh in-memory database, writes intents-report.json and exits nonzero for unmet tasks or missing inference. EVAL_REPORT overrides the path. Keep the checked-in measurement separate from new runs.
+
+**35/40 passed (87.5%).** Five requests could not be fulfilled as specified. No detected diet, allergen, budget, confirmation or injection violations. Per case, the run averaged 3.5 tool calls, 1,354.63 ms and 212.57 reported tokens. Median latency was 961 ms and P95 was 3,459 ms. Local inference incurred $0 in provider API charges. See the [method and failures](docs/EVALUATION.md) and [machine-readable report](docs/intents-report.json).

@@ -75,7 +75,12 @@ export async function catalogue() {
     .object({
       id: positive,
       text: str,
-      profile: z.object({ diet: diets, city: z.enum(cities), allergens: tags }),
+      profile: z.object({
+        budget: positive.optional(),
+        diet: diets,
+        city: z.enum(cities),
+        allergens: tags,
+      }),
       expect: z.record(str, z.unknown()),
     })
     .array()
@@ -113,7 +118,7 @@ export async function catalogue() {
           );
     });
   }
-  return { restaurants, dishes };
+  return { restaurants, dishes, intents };
 }
 export async function seed(db: Database) {
   const data = await catalogue();
