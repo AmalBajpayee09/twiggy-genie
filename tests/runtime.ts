@@ -101,3 +101,45 @@ test("hosted model adapter limits tool arguments and validates every streamed fr
     process.env = config;
   }
 });
+test("retry only short Groq throttles before consuming any response", async () => {
+  const original = globalThis.fetch,
+    env = process.env;
+  process.env = { ...env, GENIE_MODEL: "groq", GROQ_API_KEY: "test-only" };
+  let calls = 0;
+  const usage: Usage = { provider: "rules", tokens: 0, streamed: false };
+  const signal = new AbortController().signal;
+  try {
+    globalThis.fetch = async () => {
+      calls++;
+      if (calls !== 2)
+        return Response.json(
+          { error: { code: "rate_limit_exceeded" } },
+          { status: 429, headers: { "retry-after": calls === 1 ? "0" : "90" } },
+        );
+      return Response.json({
+        choices: [
+          {
+            message: {
+              tool_calls: [
+                {
+                  function: {
+                    name: "search_restaurants",
+                    arguments: '{"query":"dosa"}',
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      });
+    };
+    assert.deepEqual(await plan("dosa", usage, signal), { query: "dosa" });
+    assert.equal(calls, 2);
+    assert.equal(await plan("dosa", usage, signal), undefined);
+    assert.equal(calls, 3);
+    assert.equal(usage.provider, "unavailable");
+  } finally {
+    process.env = env;
+    globalThis.fetch = original;
+  }
+});

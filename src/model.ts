@@ -1,3 +1,4 @@
+import { setTimeout as wait } from "node:timers/promises";
 import { z } from "zod";
 import type { Dish } from "./contracts.ts";
 export type Usage = {
@@ -9,34 +10,47 @@ const selection = z.strictObject({ query: z.string().max(80) });
 async function request(body: object, signal: AbortSignal) {
   const hosted = process.env.GENIE_MODEL === "groq";
   if (hosted && !process.env.GROQ_API_KEY) throw Error("MODEL_UNAVAILABLE");
-  const response = await fetch(
-    hosted
-      ? "https://api.groq.com/openai/v1/chat/completions"
-      : "http://127.0.0.1:8491/v1/chat/completions",
-    {
-      method: "POST",
-      redirect: "error",
-      headers: {
-        "Content-Type": "application/json",
-        ...(hosted
-          ? { Authorization: "Bearer " + process.env.GROQ_API_KEY }
-          : {}),
+  const deadline = AbortSignal.any([signal, AbortSignal.timeout(15000)]);
+  const send = () =>
+    fetch(
+      hosted
+        ? "https://api.groq.com/openai/v1/chat/completions"
+        : "http://127.0.0.1:8491/v1/chat/completions",
+      {
+        method: "POST",
+        redirect: "error",
+        headers: {
+          "Content-Type": "application/json",
+          ...(hosted
+            ? { Authorization: "Bearer " + process.env.GROQ_API_KEY }
+            : {}),
+        },
+        body: JSON.stringify({
+          model: hosted ? "openai/gpt-oss-20b" : "qwen3",
+          temperature: 0,
+          ...(hosted
+            ? {
+                max_completion_tokens: 512,
+                reasoning_effort: "low",
+                include_reasoning: false,
+              }
+            : { max_tokens: 96 }),
+          ...body,
+        }),
+        signal: deadline,
       },
-      body: JSON.stringify({
-        model: hosted ? "openai/gpt-oss-20b" : "qwen3",
-        temperature: 0,
-        ...(hosted
-          ? {
-              max_completion_tokens: 512,
-              reasoning_effort: "low",
-              include_reasoning: false,
-            }
-          : { max_tokens: 96 }),
-        ...body,
-      }),
-      signal: AbortSignal.any([signal, AbortSignal.timeout(12000)]),
-    },
-  );
+    );
+  let response = await send();
+  // Retry only an explicit rejection, never a partial stream or a commerce action.
+  if (hosted && response.status === 429) {
+    const retry = response.headers.get("retry-after");
+    const delay = retry === null ? 2000 : Number(retry) * 1000;
+    if (Number.isFinite(delay) && delay >= 0 && delay <= 9000) {
+      await response.body?.cancel();
+      await wait(delay + 250, undefined, { signal: deadline });
+      response = await send();
+    }
+  }
   if (!response.ok || !response.body) {
     if (hosted) {
       const code = (await response.json().catch(() => null))?.error?.code;

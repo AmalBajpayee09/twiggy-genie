@@ -12,6 +12,9 @@ if (db) await seed(db);
 const server = db ? createApp(db).listen(0, "127.0.0.1") : null;
 if (server) await once(server, "listening");
 const site = remote ?? `http://127.0.0.1:${server.address().port}`;
+const interval = Number(process.env.EVAL_INTERVAL_MS ?? 0);
+if (!Number.isSafeInteger(interval) || interval < 0 || interval > 60000)
+  throw Error("EVAL_INTERVAL_MS must be between 0 and 60000");
 const rows = [];
 let backoffs = 0;
 async function checkedFetch(url, options) {
@@ -243,7 +246,13 @@ async function evaluate({ id, profile, text, expect: e }) {
   };
 }
 try {
+  let next = 0;
   for (const intent of intents) {
+    if (next > performance.now())
+      await new Promise((resolve) =>
+        setTimeout(resolve, next - performance.now()),
+      );
+    next = performance.now() + interval;
     try {
       rows.push(await evaluate(intent));
     } catch (err) {
@@ -269,6 +278,7 @@ try {
   const passed = rows.filter((r) => !r.issues.length).length;
   const summary = {
     backoffs,
+    intervalMs: interval,
     verification: remote ? "external API" : "in-process database",
     total: rows.length,
     passed,
