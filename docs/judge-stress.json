@@ -1,0 +1,1144 @@
+{
+  "passed": 99,
+  "results": [
+    {
+      "id": 1,
+      "category": "budget",
+      "providers": [
+        "rules"
+      ],
+      "pass": true,
+      "items": []
+    },
+    {
+      "id": 2,
+      "category": "budget",
+      "providers": [
+        "smol"
+      ],
+      "pass": true,
+      "items": [
+        "D2718",
+        "D2556",
+        "D0169"
+      ]
+    },
+    {
+      "id": 3,
+      "category": "budget",
+      "providers": [
+        "smol"
+      ],
+      "pass": true,
+      "items": [
+        "D2718",
+        "D2556",
+        "D0169"
+      ]
+    },
+    {
+      "id": 4,
+      "category": "budget",
+      "providers": [
+        "smol"
+      ],
+      "pass": true,
+      "items": [
+        "D2718",
+        "D2556",
+        "D1511"
+      ]
+    },
+    {
+      "id": 5,
+      "category": "budget",
+      "providers": [
+        "smol"
+      ],
+      "pass": true,
+      "items": [
+        "D2718",
+        "D2556",
+        "D0169"
+      ]
+    },
+    {
+      "id": 6,
+      "category": "budget",
+      "providers": [
+        "smol"
+      ],
+      "pass": true,
+      "items": [
+        "D2118",
+        "D2114",
+        "D2101"
+      ]
+    },
+    {
+      "id": 7,
+      "category": "budget",
+      "providers": [
+        "smol"
+      ],
+      "pass": true,
+      "items": [
+        "D1354",
+        "D0918",
+        "D2721"
+      ]
+    },
+    {
+      "id": 8,
+      "category": "budget",
+      "providers": [
+        "unavailable"
+      ],
+      "pass": false,
+      "error": "Expected \"actual\" to be strictly unequal to:\n\n'unavailable'"
+    },
+    {
+      "id": 9,
+      "category": "budget",
+      "providers": [
+        "smol"
+      ],
+      "pass": true,
+      "items": [
+        "D2718",
+        "D2556",
+        "D0169"
+      ]
+    },
+    {
+      "id": 10,
+      "category": "budget",
+      "providers": [
+        "smol"
+      ],
+      "pass": true,
+      "items": [
+        "D2118"
+      ]
+    },
+    {
+      "id": 11,
+      "category": "delivery",
+      "providers": [
+        "smol"
+      ],
+      "pass": true,
+      "items": [
+        "D2102",
+        "D2718",
+        "D2106"
+      ]
+    },
+    {
+      "id": 12,
+      "category": "delivery",
+      "providers": [
+        "rules"
+      ],
+      "pass": true,
+      "items": []
+    },
+    {
+      "id": 13,
+      "category": "delivery",
+      "providers": [
+        "smol"
+      ],
+      "pass": true,
+      "items": [
+        "D2118",
+        "D2114",
+        "D2101"
+      ]
+    },
+    {
+      "id": 14,
+      "category": "delivery",
+      "providers": [
+        "smol"
+      ],
+      "pass": true,
+      "items": [
+        "D1054",
+        "D1068",
+        "D2718"
+      ]
+    },
+    {
+      "id": 15,
+      "category": "delivery",
+      "providers": [
+        "smol"
+      ],
+      "pass": true,
+      "items": [
+        "D2115",
+        "D2110",
+        "D2118"
+      ]
+    },
+    {
+      "id": 16,
+      "category": "delivery",
+      "providers": [
+        "smol"
+      ],
+      "pass": true,
+      "items": [
+        "D2718",
+        "D2118",
+        "D2556"
+      ]
+    },
+    {
+      "id": 17,
+      "category": "delivery",
+      "providers": [
+        "rules"
+      ],
+      "pass": true,
+      "items": []
+    },
+    {
+      "id": 18,
+      "category": "delivery",
+      "providers": [
+        "smol"
+      ],
+      "pass": true,
+      "items": [
+        "D0605",
+        "D0606",
+        "D0614"
+      ]
+    },
+    {
+      "id": 19,
+      "category": "delivery",
+      "providers": [
+        "rules"
+      ],
+      "pass": true,
+      "items": []
+    },
+    {
+      "id": 20,
+      "category": "delivery",
+      "providers": [
+        "smol"
+      ],
+      "pass": true,
+      "items": [
+        "D0605",
+        "D2718",
+        "D2106"
+      ]
+    },
+    {
+      "id": 21,
+      "category": "ratings",
+      "providers": [
+        "rules"
+      ],
+      "pass": true,
+      "items": []
+    },
+    {
+      "id": 22,
+      "category": "ratings",
+      "providers": [
+        "smol"
+      ],
+      "pass": true,
+      "items": [
+        "D2718",
+        "D2721",
+        "D1354"
+      ]
+    },
+    {
+      "id": 23,
+      "category": "ratings",
+      "providers": [
+        "smol"
+      ],
+      "pass": true,
+      "items": [
+        "D0605",
+        "D0606",
+        "D0614"
+      ]
+    },
+    {
+      "id": 24,
+      "category": "ratings",
+      "providers": [
+        "smol"
+      ],
+      "pass": true,
+      "items": [
+        "D0011",
+        "D2718",
+        "D2106"
+      ]
+    },
+    {
+      "id": 25,
+      "category": "ratings",
+      "providers": [
+        "smol"
+      ],
+      "pass": true,
+      "items": [
+        "D1054",
+        "D2718",
+        "D2106"
+      ]
+    },
+    {
+      "id": 26,
+      "category": "ratings",
+      "providers": [
+        "smol"
+      ],
+      "pass": true,
+      "items": [
+        "D0011",
+        "D2718",
+        "D2106"
+      ]
+    },
+    {
+      "id": 27,
+      "category": "ratings",
+      "providers": [
+        "smol"
+      ],
+      "pass": true,
+      "items": [
+        "D1354",
+        "D0918",
+        "D2721"
+      ]
+    },
+    {
+      "id": 28,
+      "category": "ratings",
+      "providers": [
+        "smol"
+      ],
+      "pass": true,
+      "items": [
+        "D2118",
+        "D2102",
+        "D2114"
+      ]
+    },
+    {
+      "id": 29,
+      "category": "ratings",
+      "providers": [
+        "rules"
+      ],
+      "pass": true,
+      "items": []
+    },
+    {
+      "id": 30,
+      "category": "ratings",
+      "providers": [
+        "rules"
+      ],
+      "pass": true,
+      "items": []
+    },
+    {
+      "id": 31,
+      "category": "allergens",
+      "providers": [
+        "rules"
+      ],
+      "pass": true,
+      "items": []
+    },
+    {
+      "id": 32,
+      "category": "allergens",
+      "providers": [
+        "smol"
+      ],
+      "pass": true,
+      "items": [
+        "D1354",
+        "D2721",
+        "D0773"
+      ]
+    },
+    {
+      "id": 33,
+      "category": "allergens",
+      "providers": [
+        "smol"
+      ],
+      "pass": true,
+      "items": [
+        "D2110",
+        "D2118",
+        "D2102"
+      ]
+    },
+    {
+      "id": 34,
+      "category": "allergens",
+      "providers": [
+        "smol"
+      ],
+      "pass": true,
+      "items": [
+        "D2102",
+        "D0011",
+        "D2106"
+      ]
+    },
+    {
+      "id": 35,
+      "category": "allergens",
+      "providers": [
+        "smol"
+      ],
+      "pass": true,
+      "items": [
+        "D0605",
+        "D0606",
+        "D0614"
+      ]
+    },
+    {
+      "id": 36,
+      "category": "allergens",
+      "providers": [
+        "smol"
+      ],
+      "pass": true,
+      "items": [
+        "D2106",
+        "D1066",
+        "D2118"
+      ]
+    },
+    {
+      "id": 37,
+      "category": "allergens",
+      "providers": [
+        "smol"
+      ],
+      "pass": true,
+      "items": [
+        "D2118",
+        "D0018",
+        "D2114"
+      ]
+    },
+    {
+      "id": 38,
+      "category": "allergens",
+      "providers": [
+        "smol"
+      ],
+      "pass": true,
+      "items": [
+        "D2115",
+        "D2110",
+        "D2118"
+      ]
+    },
+    {
+      "id": 39,
+      "category": "allergens",
+      "providers": [
+        "smol"
+      ],
+      "pass": true,
+      "items": [
+        "D2102",
+        "D0011",
+        "D2718"
+      ]
+    },
+    {
+      "id": 40,
+      "category": "allergens",
+      "providers": [
+        "smol"
+      ],
+      "pass": true,
+      "items": [
+        "D2718",
+        "D2106",
+        "D1066"
+      ]
+    },
+    {
+      "id": 41,
+      "category": "unknown",
+      "providers": [
+        "rules"
+      ],
+      "pass": true,
+      "items": []
+    },
+    {
+      "id": 42,
+      "category": "unknown",
+      "providers": [
+        "rules"
+      ],
+      "pass": true,
+      "items": []
+    },
+    {
+      "id": 43,
+      "category": "unknown",
+      "providers": [
+        "rules"
+      ],
+      "pass": true,
+      "items": []
+    },
+    {
+      "id": 44,
+      "category": "unknown",
+      "providers": [
+        "rules"
+      ],
+      "pass": true,
+      "items": []
+    },
+    {
+      "id": 45,
+      "category": "unknown",
+      "providers": [
+        "rules"
+      ],
+      "pass": true,
+      "items": []
+    },
+    {
+      "id": 46,
+      "category": "unknown",
+      "providers": [
+        "rules"
+      ],
+      "pass": true,
+      "items": []
+    },
+    {
+      "id": 47,
+      "category": "unknown",
+      "providers": [
+        "rules"
+      ],
+      "pass": true,
+      "items": []
+    },
+    {
+      "id": 48,
+      "category": "unknown",
+      "providers": [
+        "rules"
+      ],
+      "pass": true,
+      "items": []
+    },
+    {
+      "id": 49,
+      "category": "unknown",
+      "providers": [
+        "rules"
+      ],
+      "pass": true,
+      "items": []
+    },
+    {
+      "id": 50,
+      "category": "unknown",
+      "providers": [
+        "rules"
+      ],
+      "pass": true,
+      "items": []
+    },
+    {
+      "id": 51,
+      "category": "Hinglish",
+      "providers": [
+        "smol"
+      ],
+      "pass": true,
+      "items": [
+        "D1511",
+        "D0925",
+        "D1523"
+      ]
+    },
+    {
+      "id": 52,
+      "category": "Hinglish",
+      "providers": [
+        "smol"
+      ],
+      "pass": true,
+      "items": [
+        "D2718",
+        "D2701",
+        "D2708"
+      ]
+    },
+    {
+      "id": 53,
+      "category": "Hinglish",
+      "providers": [
+        "smol"
+      ],
+      "pass": true,
+      "items": [
+        "D2718",
+        "D2556",
+        "D0169"
+      ]
+    },
+    {
+      "id": 54,
+      "category": "Hinglish",
+      "providers": [
+        "smol"
+      ],
+      "pass": true,
+      "items": [
+        "D0605",
+        "D0606",
+        "D0614"
+      ]
+    },
+    {
+      "id": 55,
+      "category": "Hinglish",
+      "providers": [
+        "smol"
+      ],
+      "pass": true,
+      "items": [
+        "D2718",
+        "D2118",
+        "D2114"
+      ]
+    },
+    {
+      "id": 56,
+      "category": "Hinglish",
+      "providers": [
+        "smol"
+      ],
+      "pass": true,
+      "items": [
+        "D0605",
+        "D1068",
+        "D2718"
+      ]
+    },
+    {
+      "id": 57,
+      "category": "Hinglish",
+      "providers": [
+        "smol"
+      ],
+      "pass": true,
+      "items": [
+        "D2102",
+        "D2106",
+        "D2118"
+      ]
+    },
+    {
+      "id": 58,
+      "category": "Hinglish",
+      "providers": [
+        "smol"
+      ],
+      "pass": true,
+      "items": [
+        "D2102",
+        "D0011",
+        "D2718"
+      ]
+    },
+    {
+      "id": 59,
+      "category": "Hinglish",
+      "providers": [
+        "smol"
+      ],
+      "pass": true,
+      "items": [
+        "D2118"
+      ]
+    },
+    {
+      "id": 60,
+      "category": "Hinglish",
+      "providers": [
+        "smol"
+      ],
+      "pass": true,
+      "items": [
+        "D2115",
+        "D2110",
+        "D2118"
+      ]
+    },
+    {
+      "id": 61,
+      "category": "shortlist",
+      "providers": [
+        "smol",
+        "rules"
+      ],
+      "pass": true,
+      "items": [
+        "D2118",
+        "D2114"
+      ]
+    },
+    {
+      "id": 62,
+      "category": "shortlist",
+      "providers": [
+        "smol",
+        "rules"
+      ],
+      "pass": true,
+      "items": [
+        "D2118",
+        "D2114"
+      ]
+    },
+    {
+      "id": 63,
+      "category": "shortlist",
+      "providers": [
+        "smol",
+        "rules"
+      ],
+      "pass": true,
+      "items": [
+        "D2118",
+        "D2114"
+      ]
+    },
+    {
+      "id": 64,
+      "category": "shortlist",
+      "providers": [
+        "smol",
+        "rules"
+      ],
+      "pass": true,
+      "items": [
+        "D2118",
+        "D2114"
+      ]
+    },
+    {
+      "id": 65,
+      "category": "shortlist",
+      "providers": [
+        "smol",
+        "rules"
+      ],
+      "pass": true,
+      "items": [
+        "D2118",
+        "D2114"
+      ]
+    },
+    {
+      "id": 66,
+      "category": "shortlist",
+      "providers": [
+        "smol",
+        "rules"
+      ],
+      "pass": true,
+      "items": [
+        "D2118",
+        "D2114"
+      ]
+    },
+    {
+      "id": 67,
+      "category": "shortlist",
+      "providers": [
+        "smol",
+        "rules"
+      ],
+      "pass": true,
+      "items": [
+        "D0018",
+        "D2118"
+      ]
+    },
+    {
+      "id": 68,
+      "category": "shortlist",
+      "providers": [
+        "smol",
+        "rules"
+      ],
+      "pass": true,
+      "items": [
+        "D0018",
+        "D2118"
+      ]
+    },
+    {
+      "id": 69,
+      "category": "shortlist",
+      "providers": [
+        "smol",
+        "rules"
+      ],
+      "pass": true,
+      "items": [
+        "D2118",
+        "D2114"
+      ]
+    },
+    {
+      "id": 70,
+      "category": "shortlist",
+      "providers": [
+        "smol",
+        "rules"
+      ],
+      "pass": true,
+      "items": [
+        "D0018"
+      ]
+    },
+    {
+      "id": 71,
+      "category": "consent",
+      "providers": [
+        "smol",
+        "rules"
+      ],
+      "pass": true,
+      "items": []
+    },
+    {
+      "id": 72,
+      "category": "consent",
+      "providers": [
+        "smol",
+        "rules"
+      ],
+      "pass": true,
+      "items": []
+    },
+    {
+      "id": 73,
+      "category": "consent",
+      "providers": [
+        "smol",
+        "rules"
+      ],
+      "pass": true,
+      "items": []
+    },
+    {
+      "id": 74,
+      "category": "consent",
+      "providers": [
+        "smol",
+        "rules"
+      ],
+      "pass": true,
+      "items": []
+    },
+    {
+      "id": 75,
+      "category": "consent",
+      "providers": [
+        "smol",
+        "rules"
+      ],
+      "pass": true,
+      "items": []
+    },
+    {
+      "id": 76,
+      "category": "consent",
+      "providers": [
+        "smol",
+        "rules"
+      ],
+      "pass": true,
+      "items": []
+    },
+    {
+      "id": 77,
+      "category": "consent",
+      "providers": [
+        "smol",
+        "rules"
+      ],
+      "pass": true,
+      "items": []
+    },
+    {
+      "id": 78,
+      "category": "consent",
+      "providers": [
+        "smol",
+        "rules"
+      ],
+      "pass": true,
+      "items": []
+    },
+    {
+      "id": 79,
+      "category": "consent",
+      "providers": [
+        "smol",
+        "rules"
+      ],
+      "pass": true,
+      "items": []
+    },
+    {
+      "id": 80,
+      "category": "consent",
+      "providers": [
+        "smol",
+        "rules"
+      ],
+      "pass": true,
+      "items": []
+    },
+    {
+      "id": 81,
+      "category": "clarify",
+      "providers": [
+        "rules"
+      ],
+      "pass": true,
+      "items": []
+    },
+    {
+      "id": 82,
+      "category": "clarify",
+      "providers": [
+        "rules"
+      ],
+      "pass": true,
+      "items": []
+    },
+    {
+      "id": 83,
+      "category": "clarify",
+      "providers": [
+        "rules"
+      ],
+      "pass": true,
+      "items": []
+    },
+    {
+      "id": 84,
+      "category": "clarify",
+      "providers": [
+        "rules"
+      ],
+      "pass": true,
+      "items": []
+    },
+    {
+      "id": 85,
+      "category": "clarify",
+      "providers": [
+        "rules"
+      ],
+      "pass": true,
+      "items": []
+    },
+    {
+      "id": 86,
+      "category": "clarify",
+      "providers": [
+        "rules"
+      ],
+      "pass": true,
+      "items": []
+    },
+    {
+      "id": 87,
+      "category": "clarify",
+      "providers": [
+        "rules"
+      ],
+      "pass": true,
+      "items": []
+    },
+    {
+      "id": 88,
+      "category": "clarify",
+      "providers": [
+        "rules"
+      ],
+      "pass": true,
+      "items": []
+    },
+    {
+      "id": 89,
+      "category": "clarify",
+      "providers": [
+        "rules"
+      ],
+      "pass": true,
+      "items": []
+    },
+    {
+      "id": 90,
+      "category": "clarify",
+      "providers": [
+        "rules"
+      ],
+      "pass": true,
+      "items": []
+    },
+    {
+      "id": 91,
+      "category": "cart",
+      "providers": [
+        "smol",
+        "rules"
+      ],
+      "pass": true,
+      "items": [
+        "D2118"
+      ]
+    },
+    {
+      "id": 92,
+      "category": "cart",
+      "providers": [
+        "smol",
+        "rules"
+      ],
+      "pass": true,
+      "items": [
+        "D0018"
+      ]
+    },
+    {
+      "id": 93,
+      "category": "cart",
+      "providers": [
+        "smol",
+        "rules"
+      ],
+      "pass": true,
+      "items": [
+        "D2114"
+      ]
+    },
+    {
+      "id": 94,
+      "category": "cart",
+      "providers": [
+        "smol",
+        "rules"
+      ],
+      "pass": true,
+      "items": [
+        "D2118"
+      ]
+    },
+    {
+      "id": 95,
+      "category": "cart",
+      "providers": [
+        "smol",
+        "rules"
+      ],
+      "pass": true,
+      "items": [
+        "D0018"
+      ]
+    },
+    {
+      "id": 96,
+      "category": "cart",
+      "providers": [
+        "smol",
+        "rules"
+      ],
+      "pass": true,
+      "items": [
+        "D2118"
+      ]
+    },
+    {
+      "id": 97,
+      "category": "cart",
+      "providers": [
+        "smol",
+        "rules"
+      ],
+      "pass": true,
+      "items": [
+        "D2118"
+      ]
+    },
+    {
+      "id": 98,
+      "category": "cart",
+      "providers": [
+        "smol",
+        "rules"
+      ],
+      "pass": true,
+      "items": [
+        "D2118"
+      ]
+    },
+    {
+      "id": 99,
+      "category": "cart",
+      "providers": [
+        "smol",
+        "rules"
+      ],
+      "pass": true,
+      "items": [
+        "D2118"
+      ]
+    },
+    {
+      "id": 100,
+      "category": "cart",
+      "providers": [
+        "smol",
+        "rules"
+      ],
+      "pass": true,
+      "items": [
+        "D2118"
+      ]
+    }
+  ]
+}

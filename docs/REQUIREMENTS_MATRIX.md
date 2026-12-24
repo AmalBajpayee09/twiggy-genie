@@ -26,7 +26,7 @@ The submitted checklist totals 100 core points plus up to 30 bonus points. These
 | MCP · 20 | Public Streamable HTTP endpoint, typed schemas, SDK and Inspector evidence. Check proof ownership, cart edits, expiry, retry and challenge handling. Organizer results remain unknown. |
 | Agent · 20 | Multi-turn edits, ambiguity, refusal and consent tests. Five exact menu requests still fail. See the independent feasibility and recovery checks below. |
 | Guardrails · 15 | Server enforces tagged allergens, diet and total. Restaurant descriptions stay outside model inputs. Tags cannot establish kitchen cross-contact safety. |
-| Evaluation · 10 | [Local 40-case report](dec25-local.json) and [overlapping public runs](EVALUATION.md#concurrent-release). The brief requires at least 25 end-to-end cases and transparent metrics. No published pass threshold appears in the supplied PDF. |
+| Evaluation · 10 | [Local 40-case report](audit-local.json) and [overlapping public runs](EVALUATION.md#judge-audit). The brief requires at least 25 end-to-end cases and transparent metrics. No published pass threshold appears in the supplied PDF. |
 | Engineering · 10 | Public repository created 22 December IST, deployment, CI, README, architecture and AI log. Free hosts may sleep. Verify readiness before the demo. |
 | Good-to-have | Streamed tool trace, resettable history-based preferences and reconnectable SSE order updates. |
 | Bonus · up to 30 | Group ordering, Hinglish, voice controls and time/weather ranking. The owner confirmed the physical microphone and speaker. CI simulates speech events. Weather falls back to time and preferences if unavailable. |
@@ -37,12 +37,14 @@ With Node 24, dependencies installed and the official ZIP available, run the fol
 
 ```powershell
 Remove-Item Env:APP_URL -ErrorAction SilentlyContinue
+npm run judge
 node scripts/recovery.mjs
 $env:APP_URL = 'https://twiggy-genie-fggx.onrender.com'
 node scripts/concurrent.mjs
 node scripts/judging.mjs
 node scripts/recovery.mjs
 npm run verify
+node scripts/rehearse.mjs
 ```
 
 ### Submission checklist

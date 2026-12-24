@@ -186,3 +186,46 @@ The backup admits one CPU call at a time and queues up to eight. A full queue or
 - Local suite 45/45, isolated PostgreSQL 29/29. Type checking, formatting, build, audit and secret scans passed. Biome reported zero errors and zero warnings after 43 fixes, with 57 informational suggestions. New warnings fail the check.
 
 To repeat, follow [deployment checks](DEPLOYMENT.md). Run npm run evaluate in two terminals with APP_URL set to the backend. Set separate EVAL_REPORT paths and EVAL_INTERVAL_MS values of 0 and 11000. Use node scripts/concurrent.mjs for the four-guest probe.
+
+## Judge audit
+
+25 December 2026 IST · [runtime](https://github.com/AmalBajpayee09/twiggy-genie/commit/191a6f5ffdd6e6a3f4979347e3863f8d0d9f4552) · [CI](https://github.com/AmalBajpayee09/twiggy-genie/actions/runs/51664938602)
+
+### Independent scenarios
+
+The [100-case script](../scripts/judge100.mjs) runs ten scenarios each for budget, delivery, ratings, allergens, unsupported restrictions, Hinglish, shortlist comparisons, consent, clarification and cart edits. Each gets a new Bengaluru vegetarian profile with a ₹1,000 cap and no saved allergies. Thirty cases include a setup turn. The runner rejects duplicate prompts and exact matches with the supplied sample. Some scenarios deliberately paraphrase known failures. These are authored regression tests, not a blind score or organizer tasks.
+
+| Environment | Cases passed | Model turns | Rules turns | Unavailable |
+|---|---:|---:|---:|---:|
+| [Local PostgreSQL and real SmolLM2](judge-cpu.json) | 100/100 | 72 | 58 | 0 |
+| [Earlier public stress run](judge-stress.json) | 99/100 | 71 | 58 | 1 |
+| [Final public deployment](judge-live.json) | 100/100 | 72 | 58 | 0 |
+
+The final run used three workers against the public backend while other checks were active. Case 8 had previously lost inference under load. SmolLM2 now gets up to 18 seconds per admitted call within 52 seconds for the whole inference path. That allows more waiting under contention. The limits do not guarantee a response at any load. Clear searches can skip CPU planning and stream a short verified suggestion. Compare the [previous release](#concurrent-release) with care because traffic, planning and output lengths changed.
+
+When a target may be impossible, the suite independently checks open kitchens, tags, dish price, dish ratings, spice and estimated travel from the city centre. An infeasible request must not silently change the cart. A safe no-match can satisfy a refusal test in this suite. It never changes the official task score.
+
+### Release checks
+
+- 49 local tests, 32 PostgreSQL checks, build, formatting, type checks, dependency audit and leak checks passed. Biome reported zero warnings and errors. Informational suggestions remain.
+- The backend returned Groq HTTP 429. Four simultaneous guest streams completed on SmolLM2 in 7,150, 9,750, 12,746 and 26,659 ms. The separate SDK run exercised ten tools, rejected replay and received 31 chunks. All 15 independent MCP probes passed.
+- A sign-in timeout under overlapping browser runs led to bounded password admission and a three-login regression test. The final CDN and original UI passed at 1366 × 850 and 390 × 844. Simulated startup HTML and HTTP 502 preserved a draft. These checks do not measure a real idle wake.
+- The [walkthrough](WALKTHROUGH.md#rehearse-the-release) changed a ₹272 dosa to two for ₹544, rejected chicken for a vegetarian guest and required explicit confirmation after a dictated yes. The app recalled the dish after simulated delivery and reset the preference. A separate tracking run reconnected and reached DELIVERED in 119,996 ms.
+- Render received HTTP 429 from Open-Meteo. The public chat displayed a 19.1°C Bengaluru city forecast from MET Norway. Rain and heat ranking were exercised with controlled inputs. The owner confirmed physical audio. Automation simulated speech events.
+- An earlier deployment interrupted case 23 of an official run and case 60 of an independent run. Discarded mixed-version runs are excluded from the final table. No application deploy occurred during the final verification.
+
+### Official sample and cost
+
+Use `npm run evaluate` as described under [deployment checks](DEPLOYMENT.md). The two public clients overlap with each other, the browser journeys and the judge probes. The paced client uses EVAL_INTERVAL_MS=11000. The local Qwen measurement uses the same revised evaluation script from the first audit patch. The last changes adjusted CPU timeouts, login and weather handling.
+
+| Report | Exact | Mean tool calls | Mean tokens | Mean ms | Median ms | P95 ms | Direct inference fees |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| [Local Qwen](audit-local.json) | 35/40 | 3.9 | 243.95 | 864.55 | 650 | 1,572 | $0 |
+| [Live unpaced](audit-live1.json) | 35/40 | 3.9 | 33.83 | 10,920.50 | 4,725 | 32,993 | $0 |
+| [Live paced](audit-live2.json) | 35/40 | 3.9 | 33.83 | 10,672.23 | 7,983 | 27,595 | $0 |
+
+Both live runs used private SmolLM2 on 26 cases and rules on 14. Neither had an unavailable inference event or detected diet, allergen, budget, injection or consent violation. The evaluator exits 1 on both because [5, 15, 20, 29 and 34](#why-the-five-requests-stay-open) remain unmet. All five opt-in revisions reached a valid preview in a separate recovery run. A second cap for case 34 required explicit input.
+
+Direct inference cost excludes hardware and hosting. There were no hosted requests inside these two measured runs. Groq throttling was observed in separate concurrent probes. Hosted attempts, unavailable inference or incomplete runs leave cost unknown. Set INPUT_USD_PER_MILLION and OUTPUT_USD_PER_MILLION to estimate charges from reported hosted token counts. Missing usage and failed requests may affect the provider invoice.
+
+Five additional live probes checked the original audit language. A spoken ₹200 limit blocked the ₹272 preview. Lactose intolerance excluded tagged paneer. A strict rating above 4.8 excluded 4.8. The cheaper follow-up kept both tied dosa options and asked for a choice. The compound vegetarian, spicy, peanut-free-tag, 30-minute and ₹300 request reached a ₹272 preview. No probe approved a purchase.

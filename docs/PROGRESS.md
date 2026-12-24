@@ -71,3 +71,7 @@ Local checks passed 45/45, with 29/29 commerce and agent checks on disposable Po
 ## 25 December IST · public retest
 
 [Both live clients](EVALUATION.md#concurrent-release) finished at 35/40 with zero unavailable cases. Four concurrent streams, five revised previews, the SDK, independent MCP rehearsal, reconnect and both browser sizes passed. The [CDN](https://twiggy-genie-amal09.onrender.com) is the preferred demo. The API and MCP URLs are unchanged.
+
+## 25 December IST · conversational audit
+
+[Release results](EVALUATION.md#judge-audit) cover 100 independent scenarios, two public 40-case runs, five opt-in recoveries and a separate walkthrough. Both Render services ran 191a6f5. Public regression coverage reached 100/100 after a prior 99/100 stress result. The original five infeasible tasks remain open. Both live browsers passed on desktop and mobile, and the MET Norway fallback appeared during an Open-Meteo rate limit.
