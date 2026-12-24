@@ -1,9 +1,9 @@
 # Twiggy Genie
-India AI Open · AI Engineer Build. Search compatible dishes, edit a cart, preview a simulated purchase and track or cancel an order through the same authenticated REST and MCP service. The React client streams Genie replies and simulated order progress. The public demo uses GPT-OSS 20B on Groq and falls back to guided ordering when inference is unavailable. No real payments or deliveries.
+India AI Open · AI Engineer Build. Search compatible dishes, edit a cart, preview a simulated purchase and track or cancel an order through the same authenticated REST and MCP service. The React client streams Genie replies and simulated order progress. The public demo uses GPT-OSS 20B on Groq with a private SmolLM2 backup. Guided ordering remains available if both models fail. No real payments or deliveries.
 
 ## Live demo
 
-[Open Twiggy Genie](https://twiggy-genie-fggx.onrender.com) · [API health](https://twiggy-genie-fggx.onrender.com/health) · [Live tests](docs/EVALUATION.md#hosted-ai-verification)
+[Open Twiggy Genie](https://twiggy-genie-fggx.onrender.com) · [API health](https://twiggy-genie-fggx.onrender.com/health) · [Live tests](docs/EVALUATION.md#independent-backup)
 
 Choose Guest, ask for “spicy dosa under ₹400”, select a dish and review the total before confirming. Refresh and open Orders to resume tracking. The free service can take a minute to wake up.
 
@@ -16,6 +16,12 @@ Choose Guest, ask for “spicy dosa under ₹400”, select a dish and review th
 | Tracking events | GET `https://twiggy-genie-fggx.onrender.com/api/live` |
 
 For the hosted example below, set `$root = 'https://twiggy-genie-fggx.onrender.com/api'` and use the public MCP URL with the returned bearer. No dashboard access or shared credentials are needed.
+
+## Judging and inference
+
+Look at the provider label next to a reply. **Groq · GPT-OSS** is the primary model. **Server · SmolLM2** runs privately on the same host with no second API key. Guided actions such as approving an existing receipt deliberately bypass inference. A basic-mode label means neither model completed the request. The backup has less language capacity than GPT-OSS and shares CPU with the application. Quota exhaustion at Groq alone does not require a redeploy. Cold starts, resource pressure or external outages can still interrupt service.
+
+For a streamed smoke test, build the repo, set APP_URL to the public origin and run `npm run verify`. It requires a working model, multiple chunks and the complete commerce workflow. See [backup setup and failure tests](docs/DEPLOYMENT.md#private-model-backup).
 
 ## The first visit
 
@@ -85,7 +91,7 @@ See [all ten tools and consent flow](docs/MCP_TOOLS.md). An explicit request can
 
 ## Verification
 
-On 24 December, 40/40 software tests passed locally. The 28 commerce and agent checks also passed on PostgreSQL. Two fast runs against the public Groq deployment each scored **35/40** on the supplied tasks, with zero detected safety violations. Five requests remain unmet. A separate SDK process invoked all ten MCP tools and verified a 19-chunk Groq response. The two fast runs each had 28 cases with model fallback under quota pressure. The spaced run recorded 31 Groq cases, 3 fallback cases, 3.9 mean calls, 7419.25 ms mean latency and 234.18 mean tokens. Hosted cost was not independently verified. Desktop and mobile private browser contexts completed individual and group ordering.
+On 24 December, 41/41 local tests passed. The 28 commerce and agent checks also passed on PostgreSQL. Two consecutive public runs each scored **35/40**. SmolLM2 covered all 68 cases that needed inference across both runs. The remaining 12 used clarification rules. The five unmet requests passed separate recovery checks. The SDK exercised all ten MCP tools and received a 41-chunk stream. Desktop and mobile browser checks passed. See the [test evidence and limitations](docs/EVALUATION.md#independent-backup).
 
 - [Test evidence and known failures](docs/EVALUATION.md)
 - [Architecture](ARCHITECTURE.md), [scope](docs/REQUIREMENTS_MATRIX.md) and [progress](docs/PROGRESS.md)
@@ -93,7 +99,7 @@ On 24 December, 40/40 software tests passed locally. The 28 commerce and agent c
 
 ## Deployment and guest access
 
-The app uses React, Three.js, Express, the TypeScript MCP SDK and PostgreSQL. A single origin serves the frontend at /, readiness at /health, evaluation at /api/eval/token and authenticated tools at /mcp. The [Render blueprint](render.yaml) requires a persistent database and a server-side Groq key. See [deployment and release checks](docs/DEPLOYMENT.md) for environment variables, local Qwen hosting and remote evaluation. The public service uses Neon PostgreSQL in Singapore. The current release has GENIE_MODEL=groq.
+The app uses React, Three.js, Express, the TypeScript MCP SDK and PostgreSQL. A single origin serves the frontend at /, readiness at /health, evaluation at /api/eval/token and authenticated tools at /mcp. The [Render blueprint](render.yaml) requires a persistent database and a server-side Groq key. See [deployment and release checks](docs/DEPLOYMENT.md) for environment variables, local Qwen hosting and remote evaluation. The public service uses Neon PostgreSQL in Singapore. The current release has GENIE_MODEL=groq and bundles its own CPU backup.
 
 Use Guest for an isolated demo without a shared password. For login testing, create a synthetic account through Sign in → New here? Create an account. Use a unique address such as `demo-<random-number>@example.invalid`, a generated passphrase of 12 or more characters and synthetic profile details. Sign out and back in using those same details. Never reuse a personal password. Guest carts and signed-in carts are separate.
 

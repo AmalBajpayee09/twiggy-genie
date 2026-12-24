@@ -108,3 +108,22 @@ A separate ₹2,058 checkout in Bengaluru required two approvals before the simu
 The spaced run used Groq on 31 of 34 model-eligible cases. Cases 37, 38 and 40 encountered fallback. In the subsequent verifier, all ten MCP tools passed, but Groq throttling prevented model streaming. HTTP 429 responses were recorded in service logs. Successful earlier streams do not guarantee availability under sustained load. Keep billing disabled and check the provider quota before demonstrations. No dataset rows, expected results or pass criteria were changed.
 
 A second check after more than one minute still received no model tokens. Both checks kept the model assertion enabled and returned nonzero. The reset time was not established.
+
+## Independent backup
+
+24 December 2026 · [Deployed code](https://github.com/AmalBajpayee09/twiggy-genie/commit/f1709ad76fcf2e1f1d131b2949f9d68c102402e1)
+
+A live Groq HTTP 429 was followed by a completed SmolLM2 stream with 37 text deltas in 41 SSE chunks. A separate SDK verification received 41 chunks and reported 173 tokens, two calls and 8,588 ms on the server. It exercised all ten MCP tools, required confirmation, replay rejection and cancellation.
+
+Two consecutive runs used the public API with synthetic accounts, simulated orders and no added delay. Times cover the entire case. The evaluator returns nonzero when any request remains unmet.
+
+| Report | Passed | SmolLM2 | Rules only | Mean calls | Mean ms | Median ms | P95 ms | Mean tokens |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [Run 1](smol-run1.json) | 35/40 | 34 | 6 | 3.9 | 9341.05 | 7946 | 20348 | 97.47 |
+| [Run 2](smol-run2.json) | 35/40 | 34 | 6 | 3.9 | 8427.73 | 6560 | 21211 | 97.47 |
+
+Both runs had zero detected allergen, diet, budget, confirmation or injection violations. Cases 5, 15, 20, 29 and 34 still lacked an exact match under the supplied constraints. In separate recovery checks, four produced opt-in previews and the fifth asked which constraint to change. These checks have no effect on the score.
+
+Desktop and mobile Chromium journeys passed, including group ordering and simulated speech events. A ₹2,058 order required double confirmation. Cancellation and session revocation passed. After a tracking disconnect and reconnect, the simulated order reached DELIVERED at 120.91 seconds.
+
+The local suite passed 41/41 and the PostgreSQL subset passed 28/28. Local fault injection covered upstream throttling, timeouts, invalid calls and interrupted streams with a real backup model. The CPU backup has one inference slot and can be slower under load. These sequential tests establish no concurrency or uptime guarantee. Both models depend on the same web service. Account billing was not measured.

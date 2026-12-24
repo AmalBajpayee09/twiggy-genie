@@ -22,3 +22,5 @@ A live mobile probe timed the intro at 3.50 seconds and found that applying the 
 Codex recorded two unpaced public runs and one paced run. It used only synthetic profiles and simulated orders. The scripts report HTTP fallback even for cases that satisfied the commerce rubric. The follow-up streaming probe encountered a provider limit. These results are service tests, not a human acceptance sign-off.
 
 24 December IST, independent inference backup. Codex tested the pinned SmolLM2 135M quantization on CPU. The unmodified small model did not reliably produce native tool calls. Its adapter therefore uses a constrained search plan and the same validated MCP commerce path. Codex generated the supervision and failover code and separately injected upstream errors while the backup produced real tokens. No new paid service or external provider credential was used.
+
+Codex verified the deployed backup on a real 429 and ran two 40-case evaluations. The five unmet requests remained in both reports. Separate recovery probes tested consent to alternatives. Human acceptance review remains pending.

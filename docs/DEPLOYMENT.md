@@ -6,6 +6,17 @@ The release runs one Node 24 service for UI, REST, SSE and Streamable HTTP MCP. 
 
 The [public demo](https://twiggy-genie-fggx.onrender.com) runs on a free Singapore Render web service with manual deployments from main and a separate free Neon PostgreSQL project. The hosted release uses GENIE_MODEL=groq and GROQ_API_KEY in Render. The verifier requires actual streamed model output. Restrict inference to a free plan. Keep the same DATABASE_URL across releases.
 
+## Private model backup
+
+Keep the same environment during build and startup. With GENIE_MODEL=groq, `npm run prepare-catalogue` downloads the pinned [SmolLM2 135M Instruct Q4_0 model](https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/tree/09816acd5d99df7be770d85ea30822623dab342c) and [llama.cpp b13599](https://github.com/ggml-org/llama.cpp/releases/tag/b13599) into ignored .local/llm storage. Both downloads are checked against SHA-256 before use. Preserve this directory when packaging the release. Keep the model outside both static directories. The model is approximately 92 MB. The local Linux smoke test observed about 210 MiB resident memory in the inference process alone. Leave room for Node and password hashing. With this backup enabled, one password derivation may run at a time. Concurrent login attempts can receive TRY_AGAIN.
+
+The production launcher seeds the database and starts llama-server on 127.0.0.1 port 8492 with one slot, one inference thread and a 768-token context. A supervisor retries failed starts with backoff. No credentials are forwarded to the child. Check startup logs for “SmolLM2 ready on loopback”. The database health endpoint alone does not confirm inference.
+
+- Use GENIE_MODEL=smol during build and startup for a CPU-only deployment. No Groq key is required in this mode.
+- GENIE_BACKUP=off disables the sidecar. GENIE_MODEL=off disables inference entirely.
+- After `npm ci` and `npm run build`, run `node scripts/check-fallback.mjs` on a development host with port 8492 free. It downloads verified files and simulates upstream failures only. Backup inference is real. It does not use a live API key.
+- Set EXPECT_PROVIDER=smol when verifying a known outage or a CPU-only release. Unset it for normal automatic routing. The browser test simulates speech events.
+
 ## Render and Neon
 
 1. Use a dedicated empty Neon database with permission to create schema objects. Use a direct connection URL with `sslmode=verify-full`. Preserve the password encoding and any channel binding setting. Put the URL in DATABASE_URL in the host’s secret manager.

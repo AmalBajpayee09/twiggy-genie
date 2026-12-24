@@ -16,3 +16,5 @@ External production PostgreSQL URLs require sslmode=verify-full. Local developme
 GENIE_MODEL=groq explicitly enables remote processing of the current search text and candidate menu sentences. It never receives the session bearer or checkout proof from the server. Use synthetic search content only. The server ignores unexpected model tools and rejects unverified streamed fragments. Keep billing disabled and set quotas with the provider before a public demo. Real hosted tests used a key configured in Render. No key is needed in the browser.
 
 Known limits include bearer storage in sessionStorage, expired guest records without a retention job, process-local quotas and the inability of an external proof alone to establish human intent. The public trial needs a dedicated non-sensitive database. Recheck HTTPS, CORS, SSE buffering, proxy identity and secret settings against the live host before judging.
+
+The private fallback is bound to loopback, has no web UI, and receives no Groq, database or user authorization headers. Only the parent runs authenticated MCP calls. Downloaded models and binaries are excluded from Git and the public web root.
