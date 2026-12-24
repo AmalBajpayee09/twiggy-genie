@@ -1,5 +1,5 @@
 # Security
-Scrypt N=131072, r=8, p=1 with random salts and constant-time comparison. Two simultaneous password operations per process. Opaque random 256-bit tokens stored as SHA-256 digests. Evaluation TTL 2 hours, account TTL 24 hours. Logout revokes one token. No cross-origin allowance. Helmet, no-store, 12 KB JSON cap and per-process IP quotas. Unsupported allergen labels fail closed. Tags cannot establish medical safety.
+Scrypt N=131072, r=8, p=1 with random salts and constant-time comparison. The CPU backup limits password derivation to one operation at a time. Opaque random 256-bit tokens stored as SHA-256 digests. Evaluation TTL 2 hours, account TTL 24 hours. Logout revokes one token. Only the approved storefront gets cross-origin API access. Helmet, no-store, 12 KB JSON cap and per-process IP quotas. Unsupported allergen labels fail closed. Tags cannot establish medical safety.
 
 Before deployment verify TLS, configure trusted proxy hops, distributed limits if scaled, evaluation account cleanup, least-privilege DB roles and migration policy. Install Gitleaks v8 on PATH. The pre-push hook scans all refs and fails closed when missing.
 
@@ -16,5 +16,7 @@ External production PostgreSQL URLs require sslmode=verify-full. Local developme
 GENIE_MODEL=groq explicitly enables remote processing of the current search text and candidate menu sentences. It never receives the session bearer or checkout proof from the server. Use synthetic search content only. The server ignores unexpected model tools and rejects unverified streamed fragments. Keep billing disabled and set quotas with the provider before a public demo. Real hosted tests used a key configured in Render. No key is needed in the browser.
 
 Known limits include bearer storage in sessionStorage, expired guest records without a retention job, process-local quotas and the inability of an external proof alone to establish human intent. The public trial needs a dedicated non-sensitive database. Recheck HTTPS, CORS, SSE buffering, proxy identity and secret settings against the live host before judging.
+
+The separate CDN origin has explicit CORS permission for the API and readiness endpoint. It receives no database or model keys. The MCP route retains its own origin check. Remove the allowed origin before releasing its domain.
 
 The private fallback is bound to loopback, has no web UI, and receives no Groq, database or user authorization headers. Only the parent runs authenticated MCP calls. Downloaded models and binaries are excluded from Git and the public web root.

@@ -67,3 +67,7 @@ Runtime f77876b deployed on the free service. The new recovery checks passed 5/5
 ### 25 December IST · concurrent inference and startup
 
 Local checks passed 45/45, with 29/29 commerce and agent checks on disposable PostgreSQL. Four simultaneous independent guest sessions streamed using the CPU backup. The browser recovered from a simulated HTML warmup response followed by a 502 while retaining the draft and creating one session. The owner confirmed physical microphone and speaker operation. Biome reports zero warnings. A CDN build is available via node scripts/web.mjs --cdn.
+
+## 25 December IST · public retest
+
+[Both live clients](EVALUATION.md#concurrent-release) finished at 35/40 with zero unavailable cases. Four concurrent streams, five revised previews, the SDK, independent MCP rehearsal, reconnect and both browser sizes passed. The [CDN](https://twiggy-genie-amal09.onrender.com) is the preferred demo. The API and MCP URLs are unchanged.

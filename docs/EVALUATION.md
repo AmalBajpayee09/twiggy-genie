@@ -157,3 +157,32 @@ Case 5 also requests a check above ₹2,000. That branch is unreachable within �
 - A simultaneous Hinglish request returned eligible spicy dishes under ₹250 in guided mode with the provider marked unavailable. A following recommendation used SmolLM2 and showed the late-night context. Live weather influence was not demonstrated. The free service has one backup inference slot. During preflight a cold request also returned HTTP 502 before health recovered.
 - The same Hinglish request repeated in isolation streamed via Groq in 806 ms of server time. All three options were vegetarian, peanut-excluded, spice 4/5 and within ₹250.
 - Chromium journeys passed at 1366 × 850 and 390 × 844 including group ordering. The first browser launch did not trust the test environment proxy. The rerun used the verified proxy CA in a temporary browser trust store. Speech events were simulated.
+
+## Concurrent release
+
+25 December 2026 IST · [deployed runtime](https://github.com/AmalBajpayee09/twiggy-genie/commit/a7e2784b41e048bca07957575d7751355ee6f2e8) · [runtime CI](https://github.com/AmalBajpayee09/twiggy-genie/actions/runs/51658813378)
+
+Two external clients ran the original 40 intents against the same public API. Their runs overlapped each other and other live checks. These timings include contention. The second client started about a minute later with a minimum 11-second interval between case starts. Each case used a new synthetic session.
+
+| Client | Passed | Mean calls | Mean reported tokens | Mean ms | Median ms | P95 ms | SmolLM2 cases | AI unavailable |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [Unpaced](concurrent-run1.json) | 35/40 | 3.9 | 74.55 | 9,698.10 | 3,510 | 28,370 | 34 | 0 |
+| [Paced](concurrent-run2.json) | 35/40 | 3.9 | 70.83 | 10,299.55 | 8,867 | 26,308 | 34 | 0 |
+
+Neither client recorded API backoffs or detected violations of diet, allergens, budget, confirmation or injection checks. Each used rules alone on six cases. No successful Groq inference appeared in either report. The runner leaves external cost unknown. The backup uses the existing CPU without a paid inference endpoint.
+
+Both commands exited 1. Cases 5, 15, 20, 29 and 34 still fail the exact request. See [menu constraints](#why-the-five-requests-stay-open). All five separate opt-in revisions reached a preview, including an explicit cap increase to ₹200 in case 34. These checks grant no extra passes.
+
+### What happened during throttling
+
+Render logs showed Groq HTTP 429. Four simultaneous guests received separate SmolLM2 streams in 6,982, 19,382, 23,186 and 26,981 ms. The probe checked content, budget, spice, diet and peanut restrictions. A separate SDK session streamed 41 chunks and exercised all ten tools. Fifteen independent MCP checks passed, including the ₹2,058 challenge. Tracking reached all five stages across a reconnect in 120.9 seconds. Organizer tests were unavailable.
+
+The backup admits one CPU call at a time and queues up to eight. A full queue or an expired deadline can still lead to guided mode. Local fault tests exercised timeout, malformed tool output, interrupted output, rate limiting and cooldown. No free service guarantees continuous inference.
+
+### Storefront and bonus checks
+
+- The CDN and original UI passed Chromium at 1366 × 850 and 390 × 844, including shared ordering. Simulated warm-up HTML and HTTP 502 followed by real readiness preserved the draft and created one guest. We did not measure an idle Render wake. Direct MCP clients still depend on the backend.
+- Live checks covered Hinglish, Hindi, rejection of dictated approval until explicit confirmation, late-night recommendations, delivered-order recall and reset. Tests exercised weather with controlled responses. We saw no live rain or heat label. The owner confirmed physical audio. Browser automation used simulated speech events.
+- Local suite 45/45, isolated PostgreSQL 29/29. Type checking, formatting, build, audit and secret scans passed. Biome reported zero errors and zero warnings after 43 fixes, with 57 informational suggestions. New warnings fail the check.
+
+To repeat, follow [deployment checks](DEPLOYMENT.md). Run npm run evaluate in two terminals with APP_URL set to the backend. Set separate EVAL_REPORT paths and EVAL_INTERVAL_MS values of 0 and 11000. Use node scripts/concurrent.mjs for the four-guest probe.

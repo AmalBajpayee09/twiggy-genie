@@ -1,8 +1,8 @@
-[![Twiggy Genie • India AI Open • Conversational ordering](docs/story/titles.svg)](https://twiggy-genie-fggx.onrender.com)
+[![Twiggy Genie • India AI Open • Conversational ordering](docs/story/titles.svg)](https://twiggy-genie-amal09.onrender.com)
 
 <p align="center"><strong>“Spicy dosa under ₹400.”</strong>　One message in Bengaluru. Three choices. Dinner for ₹272.</p>
 
-<a href="https://twiggy-genie-fggx.onrender.com">
+<a href="https://twiggy-genie-amal09.onrender.com">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/story/choice1320.jpg">
     <img width="100%" src="docs/story/dinner.webp" alt="A guest types Spicy dosa under ₹400 on desktop. Genie streams three suggestions. On mobile the guest chooses a Mysore Masala Dosa, confirms ₹272 and follows the simulated order to Delivered.">
@@ -10,10 +10,10 @@
 </a>
 
 <p align="center">
-  <a href="https://twiggy-genie-fggx.onrender.com"><strong>Order as a guest ↗</strong></a>　 · 　<a href="docs/story/dinner.webp">Watch the loop</a>　 · 　<a href="#run-locally">Run locally</a>　 · 　<a href="docs/EVALUATION.md#independent-backup">Test results</a>
+  <a href="https://twiggy-genie-amal09.onrender.com"><strong>Order as a guest ↗</strong></a>　 · 　<a href="docs/story/dinner.webp">Watch the loop</a>　 · 　<a href="#run-locally">Run locally</a>　 · 　<a href="docs/EVALUATION.md#concurrent-release">Test results</a>
 </p>
 
-**Your turn.** Try “Bhai, kuch spicy ₹250 ke andar.” Genie checks the menu against your preferences and budget. Change your mind before you confirm, or invite friends to share a cart. The free demo may take a minute to wake up. All purchases and deliveries are simulated.
+**Your turn.** Try “Bhai, kuch spicy ₹250 ke andar.” Genie checks the menu against your preferences and budget. Change your mind before you confirm, or invite friends to share a cart. Start typing while the free server wakes. The storefront keeps your draft until the API is ready, which can take about a minute. All purchases and deliveries are simulated.
 
 <details>
 <summary>Full-size screens and recording notes</summary>
@@ -34,15 +34,15 @@ The 22.5-second edit joins two separate Chromium guest sessions on the local app
 [Architecture](ARCHITECTURE.md)　·　[10 MCP tools](docs/MCP_TOOLS.md)　·　[Agent and fallback](docs/GENIE.md)　·　[Walkthrough](docs/WALKTHROUGH.md)　·　[CI](https://github.com/AmalBajpayee09/twiggy-genie/actions)
 
 <details>
-<summary><strong>Evaluation · 35/40 exact requests · 5 separate recovery checks</strong></summary>
+<summary><strong>Live tests · 4 simultaneous streams · 35/40 exact requests in each run</strong></summary>
 
-**25 December.** The [local Qwen run](docs/dec25-local.json) fulfilled 35/40 tasks, averaging 3.9 tool calls, 976.17 ms and 212.6 reported tokens per case with $0 provider API cost. No detected diet, allergen, budget, confirmation or injection violations. All five public recovery checks reached safe previews after the user changed the request. [See the menu evidence and service limits](docs/EVALUATION.md#why-the-five-requests-stay-open) and [rehearse the judging checks](docs/REQUIREMENTS_MATRIX.md#reproduce).
+**25 December 2026 IST.** Groq returned HTTP 429 during testing. Four guests still received real SmolLM2 streams in 7–27 seconds. Across two overlapping public runs, the backup handled all 68 cases that needed a model. The other 12 used rules. Neither run detected a diet, allergen, budget, consent or injection violation.
 
-On 24 December, two public runs each fulfilled **35 of 40 requests**. The same five requests exceeded the available menu or budget constraints. Separate recovery checks passed for all five. Neither run detected a diet, allergen, budget, confirmation or injection violation.
+**Where did Genie stop?** Five requests exceeded menu or budget limits. All five reached a preview when the guest explicitly changed the request. They remain failures in the original score. [Inspect the menu evidence](docs/EVALUATION.md#why-the-five-requests-stay-open).
 
-SmolLM2 handled all 68 cases that needed inference across the two runs. The other 12 needed clarification only. A separate SDK check exercised all ten tools and received a 41-chunk stream. Local tests passed 41/41 and the PostgreSQL subset passed 28/28.
+Local tests passed 45/45 and the PostgreSQL subset passed 29/29. Both public interfaces passed desktop and mobile journeys. The SDK exercised all ten MCP tools. All 15 independent judging checks passed. Organizer tests remain private.
 
-[Read the failures and timings](docs/EVALUATION.md#independent-backup)　·　[Run 1](docs/smol-run1.json)　·　[Run 2](docs/smol-run2.json)　·　[CI](https://github.com/AmalBajpayee09/twiggy-genie/actions)
+[Timing and limits](docs/EVALUATION.md#concurrent-release)　·　[Run 1](docs/concurrent-run1.json)　·　[Run 2](docs/concurrent-run2.json)　·　[Local Qwen](docs/dec25-local.json)　·　[Rehearse](docs/REQUIREMENTS_MATRIX.md#reproduce)
 
 </details>
 
@@ -77,7 +77,8 @@ Open http://127.0.0.1:4174/ and check the guest profile before ordering. It begi
 
 | Interface | Public URL |
 |---|---|
-| Frontend and backend | https://twiggy-genie-fggx.onrender.com |
+| Guest storefront | https://twiggy-genie-amal09.onrender.com |
+| Backend (APP_URL) and original UI | https://twiggy-genie-fggx.onrender.com |
 | Evaluation session | POST `https://twiggy-genie-fggx.onrender.com/api/eval/token` |
 | Streamable HTTP MCP | POST `https://twiggy-genie-fggx.onrender.com/mcp` |
 | Chat events | POST `https://twiggy-genie-fggx.onrender.com/api/genie` |
@@ -89,7 +90,7 @@ For the PowerShell example in the evaluation section, set `$root = 'https://twig
 
 Look at the provider label next to a reply. **Groq · GPT-OSS** is the primary model. **Server · SmolLM2** runs privately on the same host with no second API key. Guided actions such as approving an existing receipt deliberately bypass inference. A basic-mode label means neither model completed the request. The backup has less language capacity than GPT-OSS and shares CPU with the application. Quota exhaustion at Groq alone does not require a redeploy. Cold starts, resource pressure or external outages can still interrupt service.
 
-For a streamed smoke test, build the repo, set APP_URL to the public origin and run `npm run verify`. It requires a working model, multiple chunks and the complete commerce workflow. See [backup setup and failure tests](docs/DEPLOYMENT.md#private-model-backup).
+For a streamed smoke test, build the repo, set APP_URL to the backend origin and run `npm run verify`. It requires a working model, multiple chunks and the complete commerce workflow. See [backup setup and failure tests](docs/DEPLOYMENT.md#private-model-backup).
 
 </details>
 
@@ -148,6 +149,12 @@ See [all ten tools and consent flow](docs/MCP_TOOLS.md). An explicit request can
 <details>
 <summary><strong>Guest access, motion controls, voice and group orders</strong></summary>
 
+## Try the four bonus features
+
+Ask by voice in Hinglish, review the transcript and listen to the reply. Ask “Recommend something” to see suggestions for the current meal period, with weather adjustments during rain or heat when data is available. Share a Group link so a friend can add their own dish before the host confirms.
+
+The owner verified a physical microphone and speaker. Browser tests simulate speech events. A new site may ask for microphone permission again.
+
 ## The first visit
 
 The cloche opens in 3.5 seconds. Skip the introduction with Escape or Skip intro. It plays once per tab and is bypassed for reduced motion and invitation links. Pause the 3D garnish with the control beside the biryani. Scroll past the cuisine rail to jump to search, menus or delivery tracking.
@@ -156,7 +163,7 @@ If the menu cannot meet a request, Genie may offer a different dish or a smaller
 
 ## Deployment and guest access
 
-The app uses React, Three.js, Express, the TypeScript MCP SDK and PostgreSQL. A single origin serves the frontend at /, readiness at /health, evaluation at /api/eval/token and authenticated tools at /mcp. The [Render blueprint](render.yaml) requires a persistent database and a server-side Groq key. See [deployment and release checks](docs/DEPLOYMENT.md) for environment variables, local Qwen hosting and remote evaluation. The public service uses Neon PostgreSQL in Singapore. The current release has GENIE_MODEL=groq and bundles its own CPU backup.
+The app uses React, Three.js, Express, the TypeScript MCP SDK and PostgreSQL. A static CDN serves the storefront. The original backend serves a second copy, readiness at /health, evaluation at /api/eval/token and authenticated tools at /mcp. Guest sessions are separate on each origin. Keep a group on the same link. Startup retries readiness checks and never resubmits checkout. The [Render blueprint](render.yaml) requires a persistent database and a server-side Groq key. See [deployment and release checks](docs/DEPLOYMENT.md) for environment variables, local Qwen hosting and remote evaluation. The public service uses Neon PostgreSQL in Singapore. The current release has GENIE_MODEL=groq and bundles its own CPU backup.
 
 Use Guest for an isolated demo without a shared password. For login testing, create a synthetic account through Sign in → New here? Create an account. Use a unique address such as `demo-<random-number>@example.invalid`, a generated passphrase of 12 or more characters and synthetic profile details. Sign out and back in using those same details. Never reuse a personal password. Guest carts and signed-in carts are separate.
 

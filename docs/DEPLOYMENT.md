@@ -4,7 +4,13 @@ The release runs one Node 24 service for UI, REST, SSE and Streamable HTTP MCP. 
 
 ## Live installation
 
-The [public demo](https://twiggy-genie-fggx.onrender.com) runs on a free Singapore Render web service with manual deployments from main and a separate free Neon PostgreSQL project. The hosted release uses GENIE_MODEL=groq and GROQ_API_KEY in Render. The verifier requires actual streamed model output. Restrict inference to a free plan. Keep the same DATABASE_URL across releases.
+The [CDN storefront](https://twiggy-genie-amal09.onrender.com) uses the [API and original frontend](https://twiggy-genie-fggx.onrender.com) on a free Singapore Render web service with manual deployments from main and a separate free Neon PostgreSQL project. The hosted release uses GENIE_MODEL=groq and GROQ_API_KEY in Render. The verifier requires actual streamed model output. Restrict inference to a free plan. Keep the same DATABASE_URL across releases.
+
+## Static storefront
+
+Deploy a Render static site from the same commit with `npm ci --include=dev && node scripts/web.mjs --cdn` and publish only `dist/site`. No credentials belong in this build. The API origin is fixed in scripts/web.mjs. Set the exact trusted storefront origin in src/app.ts before enabling a different domain. Both releases are manual. Deploy both when client code changes. The original same-origin UI remains available.
+
+The CDN serves HTML, styles, scripts, fonts and food assets while the API sleeps. On page load the app probes /health and checks for a successful JSON response. HTML warm-up responses, temporary network errors and HTTP 502 trigger bounded backoff for about 95 seconds. The message field remains editable. Submitting waits for a ready session. Guest registration, checkout and other writes are never automatically replayed. No scheduled traffic or paid instance is required. [Free service limits](https://render.com/docs/free) still apply to the API and MCP. Allow startup time before an external MCP demonstration.
 
 ## Private model backup
 
@@ -21,18 +27,26 @@ The production launcher seeds the database and starts llama-server on 127.0.0.1 
 
 1. Use a dedicated empty Neon database with permission to create schema objects. Use a direct connection URL with `sslmode=verify-full`. Preserve the password encoding and any channel binding setting. Put the URL in DATABASE_URL in the host’s secret manager.
 2. Import [the repository](https://github.com/AmalBajpayee09/twiggy-genie) as a Render Blueprint using [render.yaml](../render.yaml). Review the free plan, region, quota and billing settings. Do not accept paid upgrades. Set GROQ_API_KEY in the secret manager for a free-only inference account. No secret belongs in Git, screenshots or chat. Select manual releases.
-3. The build installs locked development tools, compiles server and frontend and saves a checksum-verified catalogue outside the public static directories. The service validates it again, creates schema objects, upserts the two catalogue tables and starts the server on PORT. A missing secret or failed seed stops startup. Use a database backup before future schema changes.
+3. The build installs locked development tools, compiles server and frontend and saves a checksum-verified catalogue outside the public static directories. First startup validates it again, creates schema objects and upserts the catalogue. Subsequent starts check the version marker and counts before reusing the tables. Explicit npm run seed always validates and upserts. A missing secret or failed seed stops startup. Use a database backup before future schema changes.
 4. APP_ORIGIN defaults to RENDER_EXTERNAL_URL. For a custom domain use its precise HTTPS origin. TRUST_PROXY_HOPS=1 assumes one trusted ingress and no direct public route to the process. Adjust only after confirming the network path. Terminate TLS at the ingress, forward Authorization, allow streaming without buffering and keep the idle timeout above 15 seconds.
 5. For a self-managed server, use the same build command and PostgreSQL, omit GENIE_MODEL=groq and start `npm run model` on the same host before `npm run serve`. The loopback model server must remain private. Do not run Qwen on a memory-constrained free web instance. GENIE_MODEL=off is diagnostic only.
 
 ## Release checks
 
-Run the following in PowerShell from a separate machine after installing dependencies, building and installing Playwright Chromium. Set APP_URL to the verified origin without a path. These checks create synthetic users, chats and simulated orders on that origin.
+Run the following in PowerShell from a separate machine after installing dependencies, building and installing Playwright Chromium. Set APP_URL to the backend origin without a path. These checks create synthetic users, chats and simulated orders on that origin.
 
 ```powershell
-$env:APP_URL = Read-Host "Deployed HTTPS origin"
+$env:APP_URL = Read-Host "Backend HTTPS origin"
 npm run verify
+node scripts/concurrent.mjs
+node scripts/judging.mjs
+node scripts/recovery.mjs
 npm run browser
+$env:API_ORIGIN = $env:APP_URL
+$env:APP_URL = 'https://twiggy-genie-amal09.onrender.com'
+npm run browser
+$env:APP_URL = $env:API_ORIGIN
+Remove-Item Env:API_ORIGIN
 node scripts/tracking.mjs
 $env:EVAL_INTERVAL_MS = '11000'
 $env:EVAL_REPORT = 'intents-report.json'
@@ -44,7 +58,7 @@ Remove-Item Env:APP_URL, Env:EVAL_REPORT, Env:EVAL_INTERVAL_MS
 
 The tracking check places one simulated ₹343 order and reconnects after acceptance. Allow about two minutes with default stage times. The MCP verifier checks no-transform and actual chunk delivery because the edge can consume the upstream X-Accel-Buffering header. It also requires model output.
 
-Check the printed reports even on nonzero exit. A quota failure, missing inference or failed task needs investigation. Never paste raw tokens into a submission. Use a clean browser profile to verify signup, guest access, SSE, group invitation and tracking. Browser automation supplies simulated speech events. Manually test a real microphone, speaker and live weather. Check persistence by refreshing and restarting. Review failures and roll back to the previous tested service revision if needed. Protect database backups separately.
+Check the printed reports even on nonzero exit. A quota failure, missing inference or failed task needs investigation. Never paste raw tokens into a submission. Use a clean browser profile to verify signup, guest access, SSE, group invitation and tracking. Browser automation supplies simulated speech events. The owner confirmed the physical microphone and speaker. Recheck permissions on a new origin and check live weather when available. Check persistence by refreshing and restarting. Review failures and roll back to the previous tested service revision if needed. Protect database backups separately.
 
 | Judge surface | Path on the verified origin |
 |---|---|
