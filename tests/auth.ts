@@ -171,3 +171,16 @@ test("only the static storefront gets API preflight permission, never MCP", asyn
     if (allowed) assert.equal(r.status, 204);
   }
 });
+test("burst sign-ins serialize password checks and issue independent sessions", async () => {
+  const credentials = {
+    email: "burst@example.invalid",
+    password: randomUUID(),
+  };
+  await call("auth/signup", 201, { ...credentials, profile });
+  const sessions = await Promise.all(
+    Array.from({ length: 3 }, () => call("auth/login", 200, credentials)),
+  );
+  assert.equal(new Set(sessions.map((s) => s.token)).size, 3);
+  const users = await Promise.all(sessions.map((s) => read(s.token)));
+  assert.equal(new Set(users.map((u) => u.id)).size, 1);
+});

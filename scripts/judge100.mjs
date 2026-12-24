@@ -329,24 +329,38 @@ async function run({ prompt, expected: e }, row) {
 }
 try {
   const begin = Date.now();
-  for (const [i, c] of cases.entries()) {
-    // Let the per-IP MCP window renew on fast loopback runs.
-    if (i === 80) await wait(Math.max(0, 61000 - (Date.now() - begin)));
-    const row = { id: i + 1, category: c.category, providers: [], pass: false };
-    results.push(row);
-    try {
-      await run(c, row);
-      row.pass = true;
-    } catch (err) {
-      row.error = err.message.slice(0, 220);
-      console.log(row.id, c.prompt, row.error);
-    }
-    if (row.id % 10 === 0)
-      console.log(
-        row.id,
-        c.category,
-        results.slice(-10).filter((r) => r.pass).length,
-      );
+  const width = Number(process.env.JUDGE_CONCURRENCY ?? 1);
+  assert.ok(Number.isInteger(width) && width >= 1 && width <= 4);
+  for (let start = 0; start < cases.length; start += 10) {
+    if (start === 80) await wait(Math.max(0, 61000 - (Date.now() - begin)));
+    let next = start;
+    await Promise.all(
+      Array.from({ length: width }, async () => {
+        while (next < start + 10) {
+          const i = next++,
+            c = cases[i];
+          const row = {
+            id: i + 1,
+            category: c.category,
+            providers: [],
+            pass: false,
+          };
+          results.push(row);
+          try {
+            await run(c, row);
+            row.pass = true;
+          } catch (err) {
+            row.error = err.message.slice(0, 220);
+            console.log(row.id, c.prompt, row.error);
+          }
+        }
+      }),
+    );
+    console.log(
+      start + 10,
+      cases[start].category,
+      results.slice(-10).filter((r) => r.pass).length,
+    );
   }
   const passed = results.filter((r) => r.pass).length;
   console.log("Judge scenarios", passed, "/ 100");

@@ -1,3 +1,5 @@
+import { inferenceQueue } from "./inference.ts";
+import { warmWeather } from "./context.ts";
 import { proxyHops } from "./runtime.ts";
 import { groups } from "./groups.ts";
 import { chat } from "./chat.ts";
@@ -152,6 +154,7 @@ export function createApp(db: Database) {
   app.post("/api/eval/token", limit(180), async (req, res) => {
     const data = base.parse(req.body);
     const [lat, lng] = centres[data.city];
+    if (process.env.RENDER === "true") warmWeather(data.city);
     res.json(
       await register({
         ...data,
@@ -163,12 +166,17 @@ export function createApp(db: Database) {
       }),
     );
   });
-  let busy = 0;
+  // Keep peak scrypt memory bounded, including during concurrent judge sessions.
+  const reserveHash = inferenceQueue(4);
   app.use("/api/auth", limit(20));
   app.post(["/api/auth/signup", "/api/auth/login"], async (req, res) => {
-    if (busy >= (process.env.SMOL_ENABLED === "1" ? 1 : 2))
+    const disconnect = new AbortController();
+    res.once("close", () => disconnect.abort());
+    const release = await reserveHash(
+      AbortSignal.any([disconnect.signal, AbortSignal.timeout(15000)]),
+    ).catch(() => {
       throw new Failure(503, "TRY_AGAIN");
-    busy++;
+    });
     try {
       if (req.path.endsWith("signup")) {
         const { email, password, profile: p } = signup.parse(req.body);
@@ -205,7 +213,7 @@ export function createApp(db: Database) {
         res.json(await issue(db.query, user.id, 1440));
       }
     } finally {
-      busy--;
+      release();
     }
   });
   app.post("/api/auth/logout", async (req, res) => {

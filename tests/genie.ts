@@ -515,3 +515,30 @@ test("spoken limits, strict ratings and dairy survive a second turn", async () =
     ),
   );
 });
+test("slow weather fills the city cache after a meal-only response", async () => {
+  const { weather } = await import("../src/context.ts");
+  const prev = process.env.WEATHER,
+    original = globalThis.fetch;
+  process.env.WEATHER = "on";
+  let calls = 0;
+  let resolve: (r: Response) => void = () => {};
+  const promise = new Promise<Response>((done) => {
+    resolve = done;
+  });
+  globalThis.fetch = async () => {
+    calls++;
+    return promise;
+  };
+  try {
+    assert.equal(await weather("Mumbai"), "");
+    resolve(
+      Response.json({ current: { temperature_2m: 24, precipitation: 0 } }),
+    );
+    assert.equal(await weather("Mumbai"), "24.0°C");
+    assert.equal(calls, 1);
+  } finally {
+    globalThis.fetch = original;
+    if (prev === undefined) delete process.env.WEATHER;
+    else process.env.WEATHER = prev;
+  }
+});

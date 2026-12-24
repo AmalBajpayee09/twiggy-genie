@@ -7,9 +7,12 @@ async function current(city: string) {
     const [lat, lng] = centres[city as keyof typeof centres];
     const res = await fetch(
       `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,precipitation`,
-      { signal: AbortSignal.timeout(1500), redirect: "error" },
+      { signal: AbortSignal.timeout(12000), redirect: "error" },
     );
-    if (!res.ok) return "";
+    if (!res.ok) {
+      console.warn("Weather HTTP", res.status);
+      return "";
+    }
     const data = z
       .object({ temperature_2m: z.number(), precipitation: z.number() })
       .parse((await res.json()).current);
@@ -18,17 +21,40 @@ async function current(city: string) {
       : data.temperature_2m >= 30
         ? "heat"
         : data.temperature_2m.toFixed(1) + "°C";
-  } catch {
+  } catch (e) {
+    if (process.env.RENDER === "true")
+      console.warn(
+        "Weather unavailable",
+        e instanceof Error ? e.name : "error",
+      );
     return "";
   }
 }
-export async function weather(city: string) {
-  if (process.env.WEATHER === "off") return "";
+// A slow first read should not delay chat or poison the full cache window.
+export function warmWeather(city: string) {
+  if (process.env.WEATHER === "off" || !Object.hasOwn(centres, city))
+    return Promise.resolve("");
   const hit = cache.get(city);
   if (hit && hit.until > Date.now()) return hit.weather;
-  const request = current(city);
-  cache.set(city, { until: Date.now() + 600000, weather: request });
-  return request;
+  const entry = { until: Date.now() + 600000, weather: current(city) };
+  cache.set(city, entry);
+  void entry.weather.then((value) => {
+    if (!value) entry.until = Date.now() + 60000;
+  });
+  return entry.weather;
+}
+export async function weather(city: string) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      warmWeather(city),
+      new Promise<string>((resolve) => {
+        timer = setTimeout(() => resolve(""), 1500);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 export function context(s: string, condition: string, now = Date.now()) {
   const hour = new Date(now + 19800000).getUTCHours();
