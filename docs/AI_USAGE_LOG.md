@@ -18,3 +18,5 @@ The initial public Groq probe returned zero tokens and fell back to rules. Codex
 The GPT-OSS release streamed real responses but concurrent public checks received Groq HTTP 429 errors. Codex added one bounded retry before reading a rejected model response and optional spacing between evaluation cases. The evaluator keeps the original criteria and reports its interval. Checkout is never retried by the model adapter.
 
 A live mobile probe timed the intro at 3.50 seconds and found that applying the exit zoom to the entire dialog moved the skip button. Codex isolated the zoom on the title and illustration and added separate pointer and keyboard dismissal tests. The public SDK check after adding retry handling observed 19 chunks and a streamed Groq response. Tests used synthetic accounts and simulated purchases.
+
+Codex recorded two unpaced public runs and one paced run. It used only synthetic profiles and simulated orders. The scripts report HTTP fallback even for cases that satisfied the commerce rubric. The follow-up streaming probe encountered a provider limit. These results are service tests, not a human acceptance sign-off.

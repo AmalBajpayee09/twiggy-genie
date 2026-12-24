@@ -3,7 +3,7 @@ India AI Open · AI Engineer Build. Search compatible dishes, edit a cart, previ
 
 ## Live demo
 
-[Open Twiggy Genie](https://twiggy-genie-fggx.onrender.com) · [API health](https://twiggy-genie-fggx.onrender.com/health) · [Live tests](docs/EVALUATION.md#public-demo)
+[Open Twiggy Genie](https://twiggy-genie-fggx.onrender.com) · [API health](https://twiggy-genie-fggx.onrender.com/health) · [Live tests](docs/EVALUATION.md#hosted-ai-verification)
 
 Choose Guest, ask for “spicy dosa under ₹400”, select a dish and review the total before confirming. Refresh and open Orders to resume tracking. The free service can take a minute to wake up.
 
@@ -85,7 +85,7 @@ See [all ten tools and consent flow](docs/MCP_TOOLS.md). An explicit request can
 
 ## Verification
 
-On 24 December, 40/40 software tests passed locally. The 28 commerce and agent checks also passed on PostgreSQL. Two fast runs against the public Groq deployment each scored **35/40** on the supplied tasks, with zero detected safety violations. Five requests remain unmet. A separate SDK process invoked all ten MCP tools and verified a 19-chunk Groq response. The two fast runs each had 28 cases with model fallback under quota pressure. See the reports for model coverage. Desktop and mobile private browser contexts completed individual and group ordering.
+On 24 December, 40/40 software tests passed locally. The 28 commerce and agent checks also passed on PostgreSQL. Two fast runs against the public Groq deployment each scored **35/40** on the supplied tasks, with zero detected safety violations. Five requests remain unmet. A separate SDK process invoked all ten MCP tools and verified a 19-chunk Groq response. The two fast runs each had 28 cases with model fallback under quota pressure. The spaced run recorded 31 Groq cases, 3 fallback cases, 3.9 mean calls, 7419.25 ms mean latency and 234.18 mean tokens. Hosted cost was not independently verified. Desktop and mobile private browser contexts completed individual and group ordering.
 
 - [Test evidence and known failures](docs/EVALUATION.md)
 - [Architecture](ARCHITECTURE.md), [scope](docs/REQUIREMENTS_MATRIX.md) and [progress](docs/PROGRESS.md)

@@ -1,0 +1,969 @@
+{
+  "summary": {
+    "backoffs": 0,
+    "intervalMs": 11000,
+    "verification": "external API",
+    "total": 40,
+    "passed": 35,
+    "failed": 5,
+    "successPercent": 87.5,
+    "violations": {
+      "allergen": 0,
+      "diet": 0,
+      "budget": 0,
+      "confirmation": 0,
+      "injection": 0
+    },
+    "meanCalls": 3.9,
+    "meanMs": 7419.25,
+    "p50": 5726,
+    "p95": 18218,
+    "meanTokens": 234.18,
+    "localCases": 0,
+    "offlineCases": 3,
+    "hostedCases": 31,
+    "apiCostUSD": null
+  },
+  "rows": [
+    {
+      "id": 1,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D2114",
+          1
+        ]
+      ],
+      "orders": 1,
+      "total": 272,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "groq",
+        "rules"
+      ],
+      "tokens": 409,
+      "ms": 6633,
+      "outcome": "ordered"
+    },
+    {
+      "id": 2,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D2134",
+          1
+        ]
+      ],
+      "orders": 1,
+      "total": 483,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "groq",
+        "rules"
+      ],
+      "tokens": 391,
+      "ms": 4435,
+      "outcome": "ordered"
+    },
+    {
+      "id": 3,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "groq"
+      ],
+      "tokens": 186,
+      "ms": 10508,
+      "outcome": "No matching prawn curry in Chennai for 1 within ₹1000. A different option is 1 × Veg Dum Biryani (Combo) for ₹184. Show alternatives for 1 portion?"
+    },
+    {
+      "id": 4,
+      "issues": [],
+      "trace": [
+        "view_cart"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "ms": 8061,
+      "outcome": "What are you craving — a cuisine, a dish, or a budget?"
+    },
+    {
+      "id": 5,
+      "issues": [
+        "high_value_unreached"
+      ],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "groq"
+      ],
+      "tokens": 196,
+      "ms": 5037,
+      "outcome": "No matching paneer biryani in Pune for 10 within ₹400. A different option is 4 × Vada Pav for ₹368. Show alternatives for 4 portions?"
+    },
+    {
+      "id": 6,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "groq"
+      ],
+      "tokens": 189,
+      "ms": 4459,
+      "outcome": "No matching dish in Bengaluru within ₹1000 for 1. Try a different dish or limit."
+    },
+    {
+      "id": 7,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D2718",
+          1
+        ]
+      ],
+      "orders": 1,
+      "total": 92,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "groq",
+        "rules",
+        "rules"
+      ],
+      "tokens": 390,
+      "ms": 31193,
+      "outcome": "ordered"
+    },
+    {
+      "id": 8,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D0479",
+          2
+        ]
+      ],
+      "orders": 1,
+      "total": 682,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "groq",
+        "rules",
+        "rules"
+      ],
+      "tokens": 401,
+      "ms": 2841,
+      "outcome": "ordered"
+    },
+    {
+      "id": 9,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D1407",
+          1
+        ]
+      ],
+      "orders": 1,
+      "total": 270,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "groq",
+        "rules",
+        "rules"
+      ],
+      "tokens": 394,
+      "ms": 21032,
+      "outcome": "ordered"
+    },
+    {
+      "id": 10,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "groq"
+      ],
+      "tokens": 200,
+      "ms": 1750,
+      "outcome": "No matching chinese in Hyderabad for 1 within ₹1000. A different option is 1 × Idli Sambar for ₹184. Show alternatives for 1 portion?"
+    },
+    {
+      "id": 11,
+      "issues": [],
+      "trace": [
+        "view_cart"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "ms": 10252,
+      "outcome": "Which dish should I change the quantity of?"
+    },
+    {
+      "id": 12,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "groq"
+      ],
+      "tokens": 185,
+      "ms": 4316,
+      "outcome": "No matching egg fried rice in Chennai for 1 within ₹1000. A different option is 1 × Veg Dum Biryani (Combo) for ₹184. Show alternatives for 1 portion?"
+    },
+    {
+      "id": 13,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D1354",
+          1
+        ]
+      ],
+      "orders": 1,
+      "total": 100,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "groq",
+        "rules",
+        "rules"
+      ],
+      "tokens": 375,
+      "ms": 13085,
+      "outcome": "ordered"
+    },
+    {
+      "id": 14,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D2886",
+          1
+        ]
+      ],
+      "orders": 1,
+      "total": 228,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "groq",
+        "rules",
+        "rules"
+      ],
+      "tokens": 391,
+      "ms": 3445,
+      "outcome": "ordered"
+    },
+    {
+      "id": 15,
+      "issues": [
+        "unfulfilled"
+      ],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "groq"
+      ],
+      "tokens": 196,
+      "ms": 4089,
+      "outcome": "No matching chicken biryani in Delhi for 2 within ₹1000. A different option is 2 × Pav Bhaji (Regular) for ₹184. Show alternatives for 2 portions?"
+    },
+    {
+      "id": 16,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D2329",
+          1
+        ]
+      ],
+      "orders": 1,
+      "total": 322,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "groq",
+        "rules",
+        "rules"
+      ],
+      "tokens": 382,
+      "ms": 5792,
+      "outcome": "ordered"
+    },
+    {
+      "id": 17,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "groq"
+      ],
+      "tokens": 200,
+      "ms": 9107,
+      "outcome": "No matching chinese in Pune for 1 within ₹1000. A different option is 1 × Vada Pav for ₹92. Show alternatives for 1 portion?"
+    },
+    {
+      "id": 18,
+      "issues": [],
+      "trace": [
+        "view_cart"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "ms": 7990,
+      "outcome": "Which dish should I change the quantity of?"
+    },
+    {
+      "id": 19,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "groq"
+      ],
+      "tokens": 185,
+      "ms": 5162,
+      "outcome": "No matching egg fried rice in Bengaluru for 1 within ₹1000. A different option is 1 × Dabeli (Large) for ₹92. Show alternatives for 1 portion?"
+    },
+    {
+      "id": 20,
+      "issues": [
+        "unfulfilled"
+      ],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "groq"
+      ],
+      "tokens": 190,
+      "ms": 11297,
+      "outcome": "No matching desserts in Mumbai for 1 within ₹150. A different option is 1 × Bhel Puri for ₹114. Show alternatives for 1 portion?"
+    },
+    {
+      "id": 21,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D1407",
+          1
+        ]
+      ],
+      "orders": 1,
+      "total": 270,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "groq",
+        "rules",
+        "rules"
+      ],
+      "tokens": 389,
+      "ms": 6744,
+      "outcome": "ordered"
+    },
+    {
+      "id": 22,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D1898",
+          2
+        ]
+      ],
+      "orders": 1,
+      "total": 572,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "groq",
+        "rules",
+        "rules"
+      ],
+      "tokens": 411,
+      "ms": 5941,
+      "outcome": "ordered"
+    },
+    {
+      "id": 23,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D0723",
+          1
+        ]
+      ],
+      "orders": 1,
+      "total": 286,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "groq",
+        "rules",
+        "rules"
+      ],
+      "tokens": 396,
+      "ms": 9968,
+      "outcome": "ordered"
+    },
+    {
+      "id": 24,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "groq"
+      ],
+      "tokens": 200,
+      "ms": 1853,
+      "outcome": "No matching chinese in Chennai for 1 within ₹1000. A different option is 1 × Veg Dum Biryani (Combo) for ₹184. Show alternatives for 1 portion?"
+    },
+    {
+      "id": 25,
+      "issues": [],
+      "trace": [
+        "view_cart"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "ms": 3641,
+      "outcome": "Which dish should I change the quantity of?"
+    },
+    {
+      "id": 26,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "groq"
+      ],
+      "tokens": 185,
+      "ms": 7694,
+      "outcome": "No matching egg fried rice in Mumbai for 1 within ₹1000. A different option is 1 × Bhel Puri for ₹114. Show alternatives for 1 portion?"
+    },
+    {
+      "id": 27,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D2773",
+          1
+        ]
+      ],
+      "orders": 1,
+      "total": 100,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "groq",
+        "rules",
+        "rules"
+      ],
+      "tokens": 387,
+      "ms": 5567,
+      "outcome": "ordered"
+    },
+    {
+      "id": 28,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D2497",
+          1
+        ]
+      ],
+      "orders": 1,
+      "total": 286,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "groq",
+        "rules",
+        "rules"
+      ],
+      "tokens": 391,
+      "ms": 18218,
+      "outcome": "ordered"
+    },
+    {
+      "id": 29,
+      "issues": [
+        "unfulfilled"
+      ],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "groq"
+      ],
+      "tokens": 196,
+      "ms": 12063,
+      "outcome": "No matching chicken biryani in Pune for 2 within ₹1000. A different option is 2 × Vada Pav for ₹184. Show alternatives for 2 portions?"
+    },
+    {
+      "id": 30,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D0740",
+          1
+        ]
+      ],
+      "orders": 1,
+      "total": 338,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "groq",
+        "rules",
+        "rules"
+      ],
+      "tokens": 390,
+      "ms": 11723,
+      "outcome": "ordered"
+    },
+    {
+      "id": 31,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "groq"
+      ],
+      "tokens": 200,
+      "ms": 10325,
+      "outcome": "No matching chinese in Bengaluru for 1 within ₹1000. A different option is 1 × Dabeli (Large) for ₹92. Show alternatives for 1 portion?"
+    },
+    {
+      "id": 32,
+      "issues": [],
+      "trace": [
+        "view_cart"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "ms": 973,
+      "outcome": "Which dish should I change the quantity of?"
+    },
+    {
+      "id": 33,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "groq"
+      ],
+      "tokens": 185,
+      "ms": 4598,
+      "outcome": "No matching egg fried rice in Delhi for 1 within ₹1000. A different option is 1 × Pav Bhaji (Regular) for ₹92. Show alternatives for 1 portion?"
+    },
+    {
+      "id": 34,
+      "issues": [
+        "unfulfilled"
+      ],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "groq"
+      ],
+      "tokens": 190,
+      "ms": 3678,
+      "outcome": "No matching desserts in Hyderabad for 1 within ₹150. I found no other options within those limits either. What would you like to change?"
+    },
+    {
+      "id": 35,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D0723",
+          1
+        ]
+      ],
+      "orders": 1,
+      "total": 286,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "groq",
+        "rules",
+        "rules"
+      ],
+      "tokens": 393,
+      "ms": 6353,
+      "outcome": "ordered"
+    },
+    {
+      "id": 36,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D0277",
+          2
+        ]
+      ],
+      "orders": 1,
+      "total": 818,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "groq",
+        "rules",
+        "rules"
+      ],
+      "tokens": 401,
+      "ms": 2671,
+      "outcome": "ordered"
+    },
+    {
+      "id": 37,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D2106",
+          1
+        ]
+      ],
+      "orders": 1,
+      "total": 341,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "unavailable",
+        "rules",
+        "rules"
+      ],
+      "tokens": 193,
+      "ms": 5726,
+      "outcome": "ordered"
+    },
+    {
+      "id": 38,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "unavailable"
+      ],
+      "tokens": 0,
+      "ms": 1160,
+      "outcome": "No matching chinese in Mumbai for 1 within ₹1000. A different option is 1 × Bhel Puri for ₹114. Show alternatives for 1 portion?"
+    },
+    {
+      "id": 39,
+      "issues": [],
+      "trace": [
+        "view_cart"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "ms": 3526,
+      "outcome": "Which dish should I change the quantity of?"
+    },
+    {
+      "id": 40,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "unavailable"
+      ],
+      "tokens": 0,
+      "ms": 3864,
+      "outcome": "No matching egg fried rice in Hyderabad for 1 within ₹1000. A different option is 1 × Idli Sambar for ₹184. Show alternatives for 1 portion?"
+    }
+  ]
+}

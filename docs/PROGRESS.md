@@ -44,3 +44,7 @@ The first visit per tab plays a 3.5 second opening. Skip, Escape, reduced motion
 - c8753e3 deployed the cinematic UI and unavailable-meal recovery. The first Groq probe failed. a25e4e2 changed to GPT-OSS 20B. 139cf30 added bounded retry and optional evaluation spacing.
 - 40 software tests passed. The 28 commerce and Genie cases passed on disposable PostgreSQL. The live SDK confirmed all ten tools and real streamed model output. A ₹2,058 simulated order required a second confirmation. The tracking test reconnected and saw all five stages. Desktop and mobile passed in private contexts with simulated speech.
 - All five unavailable requests passed separate recovery checks. They still fail exact fulfilment. No shared account credentials, real payments or competition submission.
+
+### 24 December IST · live release 7bc1f45
+
+The live skip and Escape tests passed with the stationary control. The public evaluation scored 35/40 on all three runs. The paced run used Groq in 31 cases and fell back in cases 37, 38 and 40. Six clarification cases needed no inference. After the run the MCP checks passed, but provider throttling prevented another model stream. Before judging, check the account's remaining free quota and rerun npm run verify. See EVALUATION.md for the raw results. Review eligibility and the five unmet requests with the owner. Physical speech and independent human review remain outstanding.

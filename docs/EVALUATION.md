@@ -10,7 +10,7 @@ Run npm ci, npm run check, npm run build, npm audit and npm test. The normal sui
 - 28/28 passed on PGlite including five agent tests. The independent PostgreSQL run passed 16/16 commerce and MCP tests.
 - All five agent tests passed again with TEST_MODEL=1 on Linux x64. One measured spicy dosa turn took 2,451 ms, reported 300 tokens, made two MCP calls and streamed model output. This is one local sample. No paid API calls.
 - Playwright exercised the compiled app in Chromium at 1366 × 850 and 390 × 844 with local inference. Both passed signup, profile, login, search, cart edits, chat suggestions, consent, tracking, refresh and cancellation. The small viewport requests reduced motion.
-- CI exercises basic mode without downloading model weights. Local model testing is separate. The official evaluation is recorded below. Public hosting tests remain pending.
+- CI exercises basic mode without downloading model weights. Local model testing is separate. The official evaluation is recorded below. Public hosting results are recorded below.
 
 ## Day 4 · 23 December 2026
 
@@ -76,3 +76,35 @@ The external SDK exercised all ten tools, rejected a missing confirmation and re
 Fresh desktop and mobile Chromium contexts passed the full browser journey, including guest use, account creation, login, receipt review, refresh, cancellation and a second group participant. The runner used the environment's network proxy and its CA in a temporary browser profile. Browser voice events were simulated. A Mumbai dinner request returned choices without a weather label, so live weather influence remains unverified.
 
 The independent tracking probe saw PLACED at 0.24 s, ACCEPTED at 30.43 s, PREPARING at 60.39 s, OUT_FOR_DELIVERY at 90.53 s and DELIVERED at 120.68 s. It disconnected after acceptance, reopened the stream and confirmed the final state through track_order. These are simulated deliveries.
+
+## Hosted AI verification
+
+The [public app](https://twiggy-genie-fggx.onrender.com) uses Groq GPT-OSS 20B with guided fallback. The official task score measures fulfilment independently of inference availability. Each run used fresh sessions, unchanged data and identical scoring. The first two runs on a25e4e2 were unpaced. Concurrent traffic triggered HTTP 429 responses. The third run started on 139cf30 with a minimum 11 seconds between case starts and one bounded retry. A CSS and test update, 7bc1f45, rolled out during that run with the same server code. The different workloads do not isolate a causal effect.
+
+| Public API run | Passed | Groq cases | Fallback cases | Mean calls | Mean latency | P50 | P95 | Mean tokens |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [1](groq-run1.json) | 35/40 | 6 | 28 | 3.9 | 1796.38 ms | 1598 ms | 2856 ms | 63.6 |
+| [2](groq-run2.json) | 35/40 | 6 | 28 | 3.9 | 1998.78 ms | 1310 ms | 2945 ms | 58.08 |
+| [3](groq-run3.json) | 35/40 | 31 | 3 | 3.9 | 7419.25 ms | 5726 ms | 18218 ms | 234.18 |
+
+Six clarification turns use rules without calling the model. The external runner times the user turn sequence, including checks for premature orders. It excludes pacing before each case. No measured diet, allergy, budget, confirmation or injection violations. Billing was not independently measurable. The report preserves null cost for hosted requests. The verifier observed 19 SSE chunks, 399 tokens and two MCP calls in a 945 ms server turn. This is a single observation, not a latency guarantee.
+
+### Recovery and consent
+
+All five follow-up checks passed independently of the exact-order score. Each initial request left the cart empty. The tester chose Show alternatives and then explicitly selected the first option where possible. The previews below were never automatically purchased.
+
+| Request | Live result |
+|---|---|
+| 5 · Pune | Ten paneer biryanis were unavailable within ₹400. Four Vada Pav came to ₹368 after opting in. |
+| 15 · Delhi | Two Pav Bhaji portions came to ₹184 as an alternative to unavailable chicken biryani. |
+| 20 · Mumbai | Bhel Puri at ₹114 met the dietary and price limits. It was offered as a different food, never classified as dessert. |
+| 29 · Pune | Two Vada Pav came to ₹184 as an alternative to unavailable chicken biryani. |
+| 34 · Hyderabad | No eligible food fit ₹150. Genie asked which requirement to change without writing to the cart. |
+
+A separate ₹2,058 checkout in Bengaluru required two approvals before the simulated order was created. Cancellation and token revocation passed. A live session retained its ₹343 cart across redeployment. The tracking probe reconnected after acceptance and received DELIVERED at 120.41 seconds. The mobile intro measured 3.50 seconds. Browser journeys covered pointer dismissal, Escape, reduced motion and two group members. Speech events were simulated.
+
+### Quota and availability
+
+The spaced run used Groq on 31 of 34 model-eligible cases. Cases 37, 38 and 40 encountered fallback. In the subsequent verifier, all ten MCP tools passed, but Groq throttling prevented model streaming. HTTP 429 responses were recorded in service logs. Successful earlier streams do not guarantee availability under sustained load. Keep billing disabled and check the provider quota before demonstrations. No dataset rows, expected results or pass criteria were changed.
+
+A second check after more than one minute still received no model tokens. Both checks kept the model assertion enabled and returned nonzero. The reset time was not established.
