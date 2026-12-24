@@ -79,6 +79,9 @@ async function evaluate({ id, profile, text, expect: e }) {
     issues = new Set(),
     selection = [],
     providers = [];
+  let hostedAttempt = false,
+    hostedInput = 0,
+    hostedOutput = 0;
   let tokens = 0,
     reply = "",
     confirmed = false,
@@ -95,6 +98,9 @@ async function evaluate({ id, profile, text, expect: e }) {
       if (key === "tool") trace.push(v);
       if (key === "delta") reply += v;
       if (key === "done") {
+        hostedAttempt ||= !!v.hostedAttempt || v.provider === "groq";
+        hostedInput += v.hostedInput ?? 0;
+        hostedOutput += v.hostedOutput ?? 0;
         tokens += v.tokens;
         providers.push(v.provider);
       }
@@ -241,6 +247,9 @@ async function evaluate({ id, profile, text, expect: e }) {
     again,
     providers,
     tokens,
+    hostedAttempt,
+    hostedInput,
+    hostedOutput,
     ms: Math.round(performance.now() - begin),
     outcome: p ? "ordered" : reply,
   };
@@ -300,15 +309,38 @@ try {
       .length,
     backupCases: rows.filter((r) => r.providers.includes("smol")).length,
     hostedCases: rows.filter((r) => r.providers.includes("groq")).length,
+    hostedAttempts: rows.filter((r) => r.hostedAttempt).length,
+    reportedHostedInput: rows.reduce((sum, r) => sum + (r.hostedInput ?? 0), 0),
+    reportedHostedOutput: rows.reduce(
+      (sum, r) => sum + (r.hostedOutput ?? 0),
+      0,
+    ),
     apiCostUSD: rows.some(
       (r) =>
-        r.providers.includes("groq") ||
-        r.providers.includes("smol") ||
+        r.hostedAttempt ||
+        r.issues.includes("error") ||
         r.providers.includes("unavailable"),
     )
       ? null
       : 0,
+    costBasis:
+      "Direct inference fees only. CPU and rules incur no external inference fees. Unknown if hosted inference attempted or usage incomplete. Excludes hosting and electricity.",
   };
+  const rates = [
+    Number(process.env.INPUT_USD_PER_MILLION),
+    Number(process.env.OUTPUT_USD_PER_MILLION),
+  ];
+  if (
+    summary.hostedAttempts &&
+    rates.every((n) => Number.isFinite(n) && n >= 0) &&
+    summary.reportedHostedInput > 0
+  ) {
+    summary.reportedTokenEstimateUSD =
+      (summary.reportedHostedInput * rates[0] +
+        summary.reportedHostedOutput * rates[1]) /
+      1e6;
+    summary.inputOutputRatesPerMillionUSD = rates;
+  }
   console.log(summary);
   await writeFile(
     process.env.EVAL_REPORT ?? "intents-report.json",

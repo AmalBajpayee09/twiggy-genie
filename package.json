@@ -46,7 +46,8 @@
     "evaluate": "node scripts/evaluate.mjs",
     "verify": "node scripts/verify.mjs",
     "serve": "node scripts/serve.mjs",
-    "prepare-catalogue": "node scripts/prepare-catalogue.mjs"
+    "prepare-catalogue": "node scripts/prepare-catalogue.mjs",
+    "judge": "node scripts/judge100.mjs"
   },
   "engines": {
     "node": "24.x"

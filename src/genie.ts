@@ -12,7 +12,7 @@ import {
   quantity,
   uncertain,
 } from "./intent.ts";
-import { narrate, plan, type Usage } from "./model.ts";
+import { directCPU, narrate, plan, type Usage } from "./model.ts";
 import { history, preferences } from "./feed.ts";
 import type { Database } from "./db.ts";
 import type { Profile } from "./catalogue.ts";
@@ -39,6 +39,7 @@ export const requestSchema = z.strictObject({
 export type ChatRequest = z.infer<typeof requestSchema>;
 export type State = {
   choices?: string[];
+  unverified?: boolean;
   alternative?: {
     quantity: number;
     filters: Filters;
@@ -139,7 +140,7 @@ export async function runGenie(
   const newLimit = Number(requestAlternatives?.[1]);
   delete state.alternative;
   delete state.pending;
-  async function preview(limits: Filters = {}) {
+  async function preview(limits: Filters = state.filters ?? {}) {
     const { budget, max_eta, allergens, diet } = limits;
     const p = await tool("preview_order", { budget, max_eta, allergens, diet });
     state.pending = digest(p.confirmation_id);
@@ -209,6 +210,7 @@ export async function runGenie(
       return write("No order placed. Your cart is still here.");
     if (/^(clear|empty|reset)( my| the)?( cart| basket)?$/.test(s)) {
       await tool("clear_cart");
+      delete state.unverified;
       state.filters = {};
       state.choices = [];
       state.words = [];
@@ -234,18 +236,40 @@ export async function runGenie(
         `Your latest order is ${order.status.toLowerCase().replaceAll("_", " ")}.`,
       );
     }
+    if (
+      state.unverified &&
+      (body.edit ||
+        /^(preview|checkout|review cart|show cart|my cart|order now)$/.test(s))
+    )
+      return write(
+        "Which tagged allergens should I exclude? Use clear cart to start over.",
+      );
     if (/^(preview|checkout|review cart|show cart|my cart|order now)$/.test(s))
       return preview();
     if (body.edit) {
-      const r = await tool("update_cart_item", body.edit);
+      const { budget, max_eta, allergens, diet } = state.filters ?? {};
+      const r = await tool("update_cart_item", {
+        ...body.edit,
+        ...(body.edit.quantity ? { budget, max_eta, allergens, diet } : {}),
+      });
       if (r.items.length) return preview();
       state.filters = {};
       return write("Your cart is now empty.");
     }
-    if (uncertain(s))
+    if (uncertain(s)) {
+      state.choices = [];
+      state.unverified = true;
+
       return write(
         "I can’t verify that restriction from the menu tags. Which ingredients should I exclude?",
       );
+    }
+    const explicit = parse(s);
+    if (state.unverified && !explicit.allergens?.length)
+      return write(
+        "That restriction is unresolved. Which tagged allergens should I exclude? Use clear cart to start over.",
+      );
+    delete state.unverified;
     if (requestAlternatives && !alternative)
       return write("Which meal should I find alternatives for?");
     const cart = await tool("view_cart");
@@ -267,16 +291,88 @@ export async function runGenie(
       lines.find((d) => words.some((w) => d.name.toLowerCase().includes(w))) ??
       (words.length ? undefined : last);
     const qty = alternative?.quantity ?? quantity(s);
+    const compare =
+      !words.length &&
+      /\b(cheaper|cheapest|least expensive|lowest price|fastest|quickest|highest rated|best rated|most expensive|priciest)\b/.test(
+        s,
+      );
     const follow =
+      compare ||
+      /^(one more|add one more|do kar|can you|how about|what about|actually|and|but|also|same|cheaper|instead|someone|anything else|something else)\b/.test(
+        s,
+      ) ||
+      /\b(first|second|third|pehla|1st|2nd|3rd)\b/.test(s) ||
       /^(order the |no |without |avoid |and |also |make |keep |instead|under |that |something cheaper|less spicy|change |swap |replace |add (it|that|the|one)|the (first|second|third)|first|second|third|do kar)/.test(
         s,
       );
     const filters = parse(
       s,
-      alternative?.filters ?? (follow || body.pick ? state.filters : {}),
+      alternative?.filters ??
+        (follow || body.pick
+          ? state.filters
+          : { allergens: state.filters?.allergens, diet: state.filters?.diet }),
     );
     const { budget, max_eta, allergens, diet } = filters;
     const restrictions = { budget, max_eta, allergens, diet };
+    if (
+      (filters.min_rating ?? 0) > 5 ||
+      (filters.min_dish_rating ?? 0) > 5 ||
+      (/\b(rating|rated|stars?)\b/.test(s) &&
+        !compare &&
+        explicit.min_dish_rating === undefined &&
+        explicit.min_rating === undefined)
+    )
+      return write("What minimum rating between 0 and 5 should I use?");
+    if (
+      (/\b(budget|spend|rupees|bucks)\b/.test(s) &&
+        explicit.budget === undefined) ||
+      (/\b(hours?|minutes?|mins?|ghante|ghanta)\b/.test(s) &&
+        explicit.max_eta === undefined)
+    )
+      return write("What limit should I use in rupees or minutes?");
+    state.filters = filters;
+    if (compare && state.choices?.length) {
+      const result = await tool("search_restaurants", filters);
+      const score = (d: Dish) =>
+        /fastest|quickest/.test(s)
+          ? d.eta_minutes
+          : /highest rated|best rated/.test(s)
+            ? -d.rating
+            : /most expensive|priciest/.test(s)
+              ? -d.price
+              : d.price;
+      const options = result.restaurants
+        .flatMap((r) =>
+          r.dishes.map((d) => ({
+            ...d,
+            restaurant: r.name,
+            cuisine: r.cuisine,
+          })),
+        )
+        .filter(
+          (d) =>
+            state.choices?.includes(d.id) &&
+            d.price * (qty ?? state.quantity ?? 1) + cart.total <=
+              Math.min(budget ?? Infinity, cart.budget),
+        )
+        .sort((a, b) => score(a) - score(b));
+      const best = options.filter((d) => score(d) === score(options[0]));
+      state.choices = best.map((d) => d.id);
+      if (!best.length)
+        return write(
+          "None of the previous choices fit. Should I search again?",
+        );
+      if (qty) state.quantity = qty;
+      send("choices", best);
+      return write(
+        best.length > 1
+          ? "These options tie. Which one should I add?"
+          : best[0].name +
+              " costs ₹" +
+              best[0].price +
+              ". Say add it to review.",
+      );
+    }
     if (
       (budget !== undefined && budget < 1) ||
       (max_eta !== undefined && max_eta < 1)
@@ -348,11 +444,25 @@ export async function runGenie(
           ? state.choices[0]
           : undefined);
     if (selected) {
+      if (
+        filters.min_dish_rating !== undefined ||
+        filters.min_rating !== undefined
+      ) {
+        const options = await tool("search_restaurants", filters);
+        if (
+          !options.restaurants.some((r) =>
+            r.dishes.some((d) => d.id === selected),
+          )
+        )
+          return write(
+            "That choice misses the new filters. Should I search again?",
+          );
+      }
       const isSuggested = state.choices?.includes(selected);
       await tool("add_to_cart", {
         dish_id: selected,
         quantity: qty ?? (isSuggested ? state.quantity : 1) ?? 1,
-        ...(isSuggested ? restrictions : {}),
+        ...restrictions,
       });
       return preview();
     }
@@ -405,10 +515,13 @@ export async function runGenie(
     )
       return write(errors.DIET_CONFLICT);
     const personal = !swap && !words.length && !from && !usual;
+    // With at most one term there is no search choice for the CPU model.
+    // Reserve the slot for actual streamed narration of a matching result.
+    const direct = directCPU(words) && !swap;
     const [memory, condition, ai] = await Promise.all([
       preferences(db, owner),
       personal ? weather(profile.city) : "",
-      plan(body.text, usage, signal),
+      direct ? undefined : plan(body.text, usage, signal),
     ]);
     if (usual && !memory.dish_id)
       return write(
@@ -456,14 +569,17 @@ export async function runGenie(
       );
     const ctx = context(s, condition);
     const score = (d: Dish) =>
-      /fast|quick|soon/.test(s)
+      /fast|quick|soon/.test(s) ||
+      (ai?.sort === "speed" && !/cheap|lowest/.test(s))
         ? -d.eta_minutes
-        : /cheap|least|lowest/.test(s)
+        : /cheap|least|lowest/.test(s) || ai?.sort === "price"
           ? -d.price
-          : (personal ? ctx.boost(d) : 0) +
-            d.rating -
-            d.eta_minutes / 150 +
-            (d.id === memory.dish_id?.toString() ? 0.3 : 0);
+          : ai?.sort === "rating"
+            ? d.rating
+            : (personal ? ctx.boost(d) : 0) +
+              d.rating -
+              d.eta_minutes / 150 +
+              (d.id === memory.dish_id?.toString() ? 0.3 : 0);
     // Preserve as many requested food terms as possible, then prefer lower cost.
     const relevance = (d: Dish, wanted: string[]) =>
       wanted.filter((term) => d.name.toLowerCase().includes(term)).length;
@@ -568,13 +684,17 @@ export async function runGenie(
       !/\b(don't|do not|don't order|suggest|show|recommend|maybe|would|could i|not sure)\b/.test(
         s,
       );
+    async function describe() {
+      if (direct) usage.provider = "smol";
+      await narrate(top, usage, signal, write);
+    }
     if (buy) {
       await tool("add_to_cart", {
         dish_id: top.id,
         quantity: n,
         ...restrictions,
       });
-      await narrate(top, usage, signal, write);
+      await describe();
       if (text) write(" ");
       return preview();
     }
@@ -582,7 +702,7 @@ export async function runGenie(
     if (alternative)
       write(`Each option is for ${n} ${n === 1 ? "portion" : "portions"}. `);
     else if (personal) write("For " + ctx.label + " · ");
-    await narrate(top, usage, signal, write);
+    await describe();
     if (!usage.streamed)
       write(
         `My pick is ${top.name} at ₹${top.price}. Estimated delivery in ${top.eta_minutes} minutes.`,

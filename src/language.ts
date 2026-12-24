@@ -1,5 +1,12 @@
 // Map only known expressions. Preserve unrecognized restrictions for clarification.
 const dictionary: Record<string, string> = {
+  आधे: "aadhe",
+  आधा: "aadha",
+  घंटे: "ghante",
+  घंटा: "ghanta",
+  बजट: "budget",
+  तक: "tak",
+  सस्ती: "cheap",
   मुझे: "mujhe",
   चाहिये: "chahiye",
   शाकाहारी: "veg",
@@ -84,6 +91,13 @@ export function translate(text: string) {
     .replace(/[०-९]/g, (c) => String(c.charCodeAt(0) - 2406))
     .replace(/[।]/g, "")
     .replace(/[\u0900-\u097f]+/g, (w) => dictionary[w] ?? w)
+    .replace(/\b(sasta|sasti|saste|sabse sasta|sabse sasti)\b/g, "cheaper")
+    .replace(/\b(jaldi|jaldi se|fatafat)\b/g, "quick")
+    .replace(/\b(dusra|doosra|dusri|doosri)\b/g, "second")
+    .replace(/\b(teesra|tisra|teesri)\b/g, "third")
+    .replace(/\b(pehli|pahla|pehle)\b/g, "first")
+    .replace(/\b(shakahari|shakaahari)\b/g, "vegetarian")
+    .replace(/\b(pandra|pandrah) minute/g, "15 minute")
     .replace(/\b(nhi|nahin)\b/g, "nahi")
     .replace(/\bbilkul bhi\b/g, "bilkul")
     .replace(/\b(daal|dal) dena\b/g, "add")

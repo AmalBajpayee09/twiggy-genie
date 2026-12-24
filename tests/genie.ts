@@ -482,3 +482,36 @@ test("an expired alternatives prompt never starts a fresh unrestricted search", 
   assert.ok(!stale.choices && !stale.preview && !stale.order);
   assert.deepEqual(stale.tools, []);
 });
+
+test("spoken limits, strict ratings and dairy survive a second turn", async () => {
+  const t = await guest();
+  const r = await turn(t, "My budget is 200, I want a spicy dosa");
+  assert.ok(!r.preview || r.preview.total <= 200);
+  assert.ok(!r.choices?.some((d: { price: number }) => d.price > 200));
+  const a = await turn(
+    await guest(),
+    "I am lactose intolerant, suggest paneer under ₹600",
+  );
+  assert.ok(
+    !a.choices?.some((d: { allergens: string[] }) =>
+      d.allergens.includes("dairy"),
+    ),
+  );
+  const b = await turn(
+    await guest(),
+    "I can't eat dairy, suggest a dosa with a rating above 4.8",
+  );
+  assert.ok(!b.choices?.some((d: { rating: number }) => d.rating <= 4.8));
+  const user = await guest();
+  const c = await turn(user, "Suggest dosa under ₹400");
+  const d = await turn(user, "the cheaper one please");
+  assert.ok(d.choices?.length);
+  assert.ok(
+    d.choices.every(
+      (x: { id: string; price: number }) =>
+        c.choices.some((y: { id: string }) => x.id === y.id) &&
+        x.price ===
+          Math.min(...c.choices.map((y: { price: number }) => y.price)),
+    ),
+  );
+});

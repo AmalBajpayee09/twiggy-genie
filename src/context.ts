@@ -17,7 +17,7 @@ async function current(city: string) {
       ? "rain"
       : data.temperature_2m >= 30
         ? "heat"
-        : "";
+        : data.temperature_2m.toFixed(1) + "°C";
   } catch {
     return "";
   }

@@ -5,10 +5,35 @@ import { z } from "zod";
 import type { Dish } from "./contracts.ts";
 export type Usage = {
   tokens: number;
+  hostedAttempt?: boolean;
+  hostedInput?: number;
+  hostedOutput?: number;
   provider: "local" | "smol" | "groq" | "rules" | "unavailable";
   streamed: boolean;
 };
-const selection = z.strictObject({ query: z.string().max(80) });
+const selection = z.strictObject({
+  query: z.string().max(80),
+  sort: z.enum(["balanced", "price", "speed", "rating"]).optional(),
+});
+export function directCPU(words: string[]) {
+  return (
+    process.env.GENIE_MODEL !== "off" &&
+    primary() === "smol" &&
+    words.length <= 1
+  );
+}
+function hostedTokens(
+  usage: Usage,
+  counts?: { prompt_tokens?: number; completion_tokens?: number },
+) {
+  if (
+    counts?.prompt_tokens !== undefined &&
+    counts.completion_tokens !== undefined
+  ) {
+    usage.hostedInput = (usage.hostedInput ?? 0) + counts.prompt_tokens;
+    usage.hostedOutput = (usage.hostedOutput ?? 0) + counts.completion_tokens;
+  }
+}
 type Engine = "local" | "groq" | "smol";
 let cooldown = 0;
 const acquire = inferenceQueue(8);
@@ -150,13 +175,14 @@ export async function plan(text: string, usage: Usage, signal: AbortSignal) {
         usage.provider = engine;
         return args;
       }
+      if (engine === "groq") usage.hostedAttempt = true;
       const res = await request(
         {
           messages: [
             {
               role: "system",
               content:
-                "Call search_restaurants with requested food query or empty string for general searches. No commentary.",
+                "Call search_restaurants with requested food query or empty string for general searches. Choose sort for ranking only, balanced by default. No commentary.",
             },
             { role: "user", content: text },
           ],
@@ -167,7 +193,13 @@ export async function plan(text: string, usage: Usage, signal: AbortSignal) {
                 name: "search_restaurants",
                 parameters: {
                   type: "object",
-                  properties: { query: { type: "string" } },
+                  properties: {
+                    query: { type: "string" },
+                    sort: {
+                      type: "string",
+                      enum: ["balanced", "price", "speed", "rating"],
+                    },
+                  },
                   required: ["query"],
                   additionalProperties: false,
                 },
@@ -181,6 +213,7 @@ export async function plan(text: string, usage: Usage, signal: AbortSignal) {
         engine,
       );
       const result = await res.json();
+      if (engine === "groq") hostedTokens(usage, result.usage);
       usage.tokens += result.usage?.total_tokens ?? 0;
       const actions = result.choices[0].message.tool_calls;
       if (actions?.length !== 1) throw Error();
@@ -217,11 +250,13 @@ export async function narrate(
     ["My pick is ", "I’d try ", "Take a look at "],
     [name],
     [` for ₹${d.price}`, ` at ₹${d.price}`],
-    [
-      ` with an estimated ${d.eta_minutes}-minute delivery.`,
-      `. Delivery estimate: ${d.eta_minutes} minutes.`,
-      `. Spice level: ${d.spice_level}/5.`,
-    ],
+    usage.provider === "smol"
+      ? ["."]
+      : [
+          ` with an estimated ${d.eta_minutes}-minute delivery.`,
+          `. Delivery estimate: ${d.eta_minutes} minutes.`,
+          `. Spice level: ${d.spice_level}/5.`,
+        ],
   ];
   const grammar =
     "root ::= " +
@@ -239,6 +274,7 @@ export async function narrate(
     let release: (() => void) | undefined;
     try {
       if (engine === "smol") release = await acquire(signal);
+      if (engine === "groq") usage.hostedAttempt = true;
       const res = await request(
         {
           messages: [
@@ -246,19 +282,23 @@ export async function narrate(
               role: "system",
               content: hosted
                 ? "Pick one supplied sentence. Output it verbatim, with no quotes or commentary."
-                : "Introduce the suggested dish using only the supplied fields. Give price and estimated delivery or spice level.",
+                : usage.provider === "smol"
+                  ? "Name and price."
+                  : "Introduce the suggested dish using only the supplied fields. Give price and estimated delivery or spice level.",
             },
             {
               role: "user",
               content: JSON.stringify(
                 hosted
                   ? allowed.slice(0, 3)
-                  : {
-                      name,
-                      price: d.price,
-                      eta: d.eta_minutes,
-                      spice: d.spice_level,
-                    },
+                  : usage.provider === "smol"
+                    ? [name, d.price]
+                    : {
+                        name,
+                        price: d.price,
+                        eta: d.eta_minutes,
+                        spice: d.spice_level,
+                      },
               ),
             },
           ],
@@ -290,6 +330,7 @@ export async function narrate(
         for (const line of lines) {
           if (!line.startsWith("data:") || line.includes("[DONE]")) continue;
           const event = JSON.parse(line.slice(5));
+          if (hosted) hostedTokens(usage, event.x_groq?.usage ?? event.usage);
           usage.tokens +=
             event.usage?.total_tokens ?? event.x_groq?.usage?.total_tokens ?? 0;
           const token = event.choices?.[0]?.delta?.content;
