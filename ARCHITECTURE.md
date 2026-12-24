@@ -1,5 +1,5 @@
 # Architecture
-A single TypeScript service keeps auth and future commerce policy in one trust boundary. Parameterised SQL makes scope and transaction boundaries explicit. PGlite runs PostgreSQL locally without a daemon. The pg pool targets hosted PostgreSQL.
+A single TypeScript service keeps authentication and commerce policy in one trust boundary. Parameterised SQL makes scope and transaction boundaries explicit. PGlite runs PostgreSQL locally without a daemon. The pg pool targets hosted PostgreSQL.
 
 ```mermaid
 flowchart TD
@@ -14,7 +14,7 @@ flowchart TD
  restaurants --> dishes
 ```
 
-Each account has a unique UUID, optional login pair and versioned profile. Each session digest references one account. The active_profiles view excludes expired sessions and credential hashes. Profile reads and writes derive ownership from the token digest. This is application-scoped SQL, not database role isolation. Only trusted service code may access the pool. Add scoped ownership checks for every future table.
+Each account has a unique UUID, optional login pair and versioned profile. Each session digest references one account. The active_profiles view excludes expired sessions and credential hashes. Profile reads and writes derive ownership from the token digest. This is application-scoped SQL, not database role isolation. Only trusted service code may access the pool. The group service checks membership before returning shared state.
 
 The seed validates CSV parity, 20 restaurants per city, 25 dishes per restaurant, exact IDs, coordinates, prices and structured tags. The 430 zero-spice values are retained despite the README range. Descriptions remain untrusted text. Expected outcomes stay outside runtime tables.
 
@@ -41,3 +41,27 @@ The server locks the selected dishes and restaurants in shared mode. It computes
 A preview stores a digest of a random 256-bit secret and a fingerprint of the complete validated receipt. Cart and profile versions bind edits, even if a user restores previous values. Above ₹2,000 the first placement returns a new challenge whose digest is stored on that preview. A fresh explicit acknowledgement is required. The transaction revalidates tags, availability, price, deadline, ownership and expiry. Consuming the preview, inserting a unique order and emptying the cart commit together. Retries fail safely without a duplicate purchase.
 
 Orders store the original receipt, placement timestamp, simulation interval and cancellation flag. Reads derive PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED from database time, so no in-memory timer is needed. Cancellation locks the order and is restricted to the first two stages. ORDER_STEP_MS defaults to 30000 and is captured per order.
+
+## Service and deployment boundaries
+
+```mermaid
+flowchart LR
+  Browser[React and Three.js] -->|HTTPS| App[Node 24 and Express]
+  External[External SDK client] -->|Bearer and Streamable HTTP| Tools
+  App -->|Authenticated chat| Agent[Genie]
+  Agent -->|Loopback with caller bearer| Tools[MCP endpoint]
+  App -->|Direct cart operations| Policy[Commerce policy]
+  Tools --> Policy
+  Agent -->|Search text and menu facts| Model[Local Qwen or configured Groq]
+  Agent -->|City centre only| Weather[Open-Meteo]
+  Policy --> PG[(PostgreSQL)]
+  App -->|Account and group transactions| PG
+  PG -->|Status from database clock| App
+  App -->|Chat and order SSE| Browser
+```
+
+The external and internal MCP routes share the same endpoint. The loopback path uses the actual listening port, independent of the public URL. The model can propose a search, never a checkout. Typed filters and local policy restrict results and the narration validator checks prefixes against verified menu sentences. Unsupported output falls back to basic mode. Optional weather and preference lookups overlap search planning. The ranker takes three distinct dish names in one ordered pass.
+
+Accounts own sessions, a cart, conversations, previews and orders. Sessions expire and store only bearer digests. Conversations retain up to 30 message pairs and the current pending proof digest. Parties store a host, expiring invitation digest, member quantities and version. Party previews bind the group ID as well as the host. All contributions share one kitchen and use the strictest applicable diet and combined allergens. Individual budgets and aggregate budget are checked before placement.
+
+One Node instance simplifies session quotas and per-account turn serialization. Multiple replicas would need shared rate limiting and turn locks. Hosted PostgreSQL persists independently. Readiness checks refuse an empty catalogue. The build stores only the verified archive outside public paths. Startup reapplies idempotent schema statements and catalogue upserts. This strategy suits the supplied small catalogue. Larger deployments should separate migrations and data loading from web startup.

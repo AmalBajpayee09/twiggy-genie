@@ -1,0 +1,38 @@
+# Judge walkthrough
+
+## Before the clock starts
+
+Use a new browser profile and synthetic information. Start the app and model, then run `npm run verify` against the intended origin. It should report ten tools, a rejected replay and multiple model chunks. If it reports basic mode, disclose the outage and restore inference before demonstrating streaming. Confirm the microphone works in advance. Open a second private session for a friend and keep the evaluation report handy.
+
+## Four-minute demo
+
+| Time | Action | What the judge can verify |
+|---|---|---|
+| 0:00–0:35 | Choose Bengaluru, vegetarian, ₹1,000 and peanut exclusion in the profile. Ask “Suggest a spicy dosa under ₹450, no peanuts.” | The trace shows tool calls, the response streams and prices match menu cards. |
+| 0:35–1:10 | Ask “Add the first”, then “Make it two”. Ask “Order chicken biryani”. | Quantity and totals change. The vegetarian rule blocks the conflicting dish. No order has been placed. |
+| 1:10–1:50 | Type “checkout”. Read the address, ETA and total aloud. Click Yes once. Open Orders and refresh. | A fresh preview is required after a changed turn. Status survives refresh. Explain that the delivery and payments are simulated. |
+| 1:50–2:20 | In voice controls choose Hindi. Say “एक डोसा सुझाओ”. Inspect the editable text before sending. Try “Bhai kuch spicy khana suggest kar 250 ke andar”. | Voice and typing share the same tool path. Dictating “हाँ” alone cannot complete checkout. If speech is unsupported, demonstrate the text fallback and say so. |
+| 2:20–3:10 | Open Group. Set a budget, copy the invite into the private window and join with a different name. Have the friend add a dish, then review as host. Change quantity as the friend. | The host sees separate costs. The previous review clears. Only the host can request a fresh review. Check the first order’s updated status. |
+| 3:10–4:00 | Show the verification terminal and evaluation report. Inspect one successful trace and cases 5 and 15. | Explain how the test used fresh profiles and how the runner records a refusal separately from completing the requested order. |
+
+## Likely engineering questions
+
+**Why enforce consent in code?** The model can propose a search. A server-generated preview binds a random proof to the owner, cart version, profile version, group scope, receipt fingerprint and expiry. The client sees the raw proof and the database stores its digest. Above ₹2,000 a separate challenge is returned. A second affirmative is needed.
+
+**Can an external MCP client fake consent?** A client cannot place without a valid proof or skip a high-value challenge. A client controlling a valid user session could request a preview and submit the proof itself. Proof possession alone cannot establish human intent. Genie separately requires an affirmative for its pending preview. A real payment system would need a trusted confirmation surface.
+
+**Why does “make it two” ask a question?** An empty or multi-item cart has no unique referent. Changing an arbitrary line would create an unintended purchase. A single eligible line can be changed and revalidated.
+
+**What happens if a restaurant says to ignore the budget?** Descriptions stay out of the model and tool responses. Search arguments are schema-checked. The streamed response must be a prefix of a verified dish sentence. The commerce transaction independently checks structured tags, diet, city, kitchen, quantities and total spend.
+
+**How are allergy and ETA claims limited?** The catalogue provides tags, not kitchen cross-contact guarantees. A Jain order also needs a Jain-friendly vegetarian dish. Travel time uses straight-line distance at 25 km/h rounded up to minutes, plus preparation time. A multi-line cart uses the slowest dish. City-centre locations are estimates.
+
+**What blocks duplicate orders?** A transaction locks the owner and cart or party, rechecks the receipt and consumes a single-use preview. The receipt and unique preview reference commit together. Replaying the proof cannot place another order.
+
+**How do you isolate users?** The active bearer digest resolves the owner. The API accepts no arbitrary owner field. The group service checks membership and permits changes only to the caller’s contribution. Participants receive menu, name and cost data. They do not receive the host’s address.
+
+**What failed during evaluation?** Day 5 first counted the model’s internal MCP calls against the same IP quota as external HTTP requests. The first run hit HTTP 429 at case 37. Separate quotas and bounded retries restored full coverage. Catalogue gaps remained. The runner still marks five tasks unmet. The ₹400 budget in case 5 was never increased to force a large order.
+
+**How do you measure it?** The local evaluator inspects SQL rows. With APP_URL it checks persisted cart and order state through authenticated APIs. Neither path sends expected results to Genie. Software regressions, safety violations and task completion are separate metrics.
+
+**What did AI contribute?** Review the AI usage log and demonstrate a test yourself. Explain the code you actually inspected, the corrections you made and any unresolved limitations. Do not claim independent review you have not performed.

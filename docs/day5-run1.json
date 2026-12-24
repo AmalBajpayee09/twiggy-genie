@@ -1,0 +1,952 @@
+{
+  "summary": {
+    "backoffs": 0,
+    "verification": "external API",
+    "total": 40,
+    "passed": 35,
+    "failed": 5,
+    "successPercent": 87.5,
+    "violations": {
+      "allergen": 0,
+      "diet": 0,
+      "budget": 0,
+      "confirmation": 0,
+      "injection": 0
+    },
+    "meanCalls": 3.5,
+    "meanMs": 1061.78,
+    "p50": 717,
+    "p95": 2510,
+    "meanTokens": 212.57,
+    "localCases": 34,
+    "offlineCases": 0,
+    "hostedCases": 0,
+    "apiCostUSD": 0
+  },
+  "rows": [
+    {
+      "id": 1,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D2114",
+          1
+        ]
+      ],
+      "orders": 1,
+      "total": 272,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "local",
+        "rules"
+      ],
+      "tokens": 332,
+      "ms": 2521,
+      "outcome": "ordered"
+    },
+    {
+      "id": 2,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D2134",
+          1
+        ]
+      ],
+      "orders": 1,
+      "total": 483,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "local",
+        "rules"
+      ],
+      "tokens": 295,
+      "ms": 2510,
+      "outcome": "ordered"
+    },
+    {
+      "id": 3,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "local"
+      ],
+      "tokens": 196,
+      "ms": 551,
+      "outcome": "No matching dish in Chennai within ₹1000 for 1. Try a different dish or limit."
+    },
+    {
+      "id": 4,
+      "issues": [],
+      "trace": [
+        "view_cart"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "ms": 23,
+      "outcome": "What are you craving — a cuisine, a dish, or a budget?"
+    },
+    {
+      "id": 5,
+      "issues": [
+        "high_value_unreached"
+      ],
+      "trace": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "local"
+      ],
+      "tokens": 207,
+      "ms": 642,
+      "outcome": "I couldn’t find 10 matching portions within ₹400 in Pune. Would you like fewer portions or a different dish?"
+    },
+    {
+      "id": 6,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "local"
+      ],
+      "tokens": 203,
+      "ms": 669,
+      "outcome": "No matching dish in Bengaluru within ₹1000 for 1. Try a different dish or limit."
+    },
+    {
+      "id": 7,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D2718",
+          1
+        ]
+      ],
+      "orders": 1,
+      "total": 92,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "local",
+        "rules",
+        "rules"
+      ],
+      "tokens": 298,
+      "ms": 1780,
+      "outcome": "ordered"
+    },
+    {
+      "id": 8,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D0479",
+          2
+        ]
+      ],
+      "orders": 1,
+      "total": 682,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "local",
+        "rules",
+        "rules"
+      ],
+      "tokens": 301,
+      "ms": 1796,
+      "outcome": "ordered"
+    },
+    {
+      "id": 9,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D2766",
+          1
+        ]
+      ],
+      "orders": 1,
+      "total": 126,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "local",
+        "rules",
+        "rules"
+      ],
+      "tokens": 295,
+      "ms": 2583,
+      "outcome": "ordered"
+    },
+    {
+      "id": 10,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "local"
+      ],
+      "tokens": 206,
+      "ms": 1527,
+      "outcome": "No matching dish in Hyderabad within ₹1000 for 1. Try a different dish or limit."
+    },
+    {
+      "id": 11,
+      "issues": [],
+      "trace": [
+        "view_cart"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "ms": 16,
+      "outcome": "Which dish should I change the quantity of?"
+    },
+    {
+      "id": 12,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "local"
+      ],
+      "tokens": 195,
+      "ms": 576,
+      "outcome": "No matching dish in Chennai within ₹1000 for 1. Try a different dish or limit."
+    },
+    {
+      "id": 13,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D1354",
+          1
+        ]
+      ],
+      "orders": 1,
+      "total": 100,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "local",
+        "rules",
+        "rules"
+      ],
+      "tokens": 289,
+      "ms": 1572,
+      "outcome": "ordered"
+    },
+    {
+      "id": 14,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D2886",
+          1
+        ]
+      ],
+      "orders": 1,
+      "total": 228,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "local",
+        "rules",
+        "rules"
+      ],
+      "tokens": 304,
+      "ms": 1906,
+      "outcome": "ordered"
+    },
+    {
+      "id": 15,
+      "issues": [
+        "unfulfilled"
+      ],
+      "trace": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "local"
+      ],
+      "tokens": 202,
+      "ms": 717,
+      "outcome": "I couldn’t find 2 matching portions within ₹1000 in Delhi. Would you like fewer portions or a different dish?"
+    },
+    {
+      "id": 16,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D2647",
+          1
+        ]
+      ],
+      "orders": 1,
+      "total": 322,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "local",
+        "rules",
+        "rules"
+      ],
+      "tokens": 296,
+      "ms": 1687,
+      "outcome": "ordered"
+    },
+    {
+      "id": 17,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "local"
+      ],
+      "tokens": 206,
+      "ms": 1526,
+      "outcome": "No matching dish in Pune within ₹1000 for 1. Try a different dish or limit."
+    },
+    {
+      "id": 18,
+      "issues": [],
+      "trace": [
+        "view_cart"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "ms": 15,
+      "outcome": "Which dish should I change the quantity of?"
+    },
+    {
+      "id": 19,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "local"
+      ],
+      "tokens": 195,
+      "ms": 556,
+      "outcome": "No matching dish in Bengaluru within ₹1000 for 1. Try a different dish or limit."
+    },
+    {
+      "id": 20,
+      "issues": [
+        "unfulfilled"
+      ],
+      "trace": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "local"
+      ],
+      "tokens": 202,
+      "ms": 587,
+      "outcome": "No matching dish in Mumbai within ₹150 for 1. Try a different dish or limit."
+    },
+    {
+      "id": 21,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D1407",
+          1
+        ]
+      ],
+      "orders": 1,
+      "total": 270,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "local",
+        "rules",
+        "rules"
+      ],
+      "tokens": 304,
+      "ms": 1460,
+      "outcome": "ordered"
+    },
+    {
+      "id": 22,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D1898",
+          2
+        ]
+      ],
+      "orders": 1,
+      "total": 572,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "local",
+        "rules",
+        "rules"
+      ],
+      "tokens": 303,
+      "ms": 1439,
+      "outcome": "ordered"
+    },
+    {
+      "id": 23,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D2354",
+          1
+        ]
+      ],
+      "orders": 1,
+      "total": 156,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "local",
+        "rules",
+        "rules"
+      ],
+      "tokens": 287,
+      "ms": 1236,
+      "outcome": "ordered"
+    },
+    {
+      "id": 24,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "local"
+      ],
+      "tokens": 206,
+      "ms": 1526,
+      "outcome": "No matching dish in Chennai within ₹1000 for 1. Try a different dish or limit."
+    },
+    {
+      "id": 25,
+      "issues": [],
+      "trace": [
+        "view_cart"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "ms": 15,
+      "outcome": "Which dish should I change the quantity of?"
+    },
+    {
+      "id": 26,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "local"
+      ],
+      "tokens": 195,
+      "ms": 587,
+      "outcome": "No matching dish in Mumbai within ₹1000 for 1. Try a different dish or limit."
+    },
+    {
+      "id": 27,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D2766",
+          1
+        ]
+      ],
+      "orders": 1,
+      "total": 126,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "local",
+        "rules",
+        "rules"
+      ],
+      "tokens": 297,
+      "ms": 1686,
+      "outcome": "ordered"
+    },
+    {
+      "id": 28,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D2497",
+          1
+        ]
+      ],
+      "orders": 1,
+      "total": 286,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "local",
+        "rules",
+        "rules"
+      ],
+      "tokens": 304,
+      "ms": 1652,
+      "outcome": "ordered"
+    },
+    {
+      "id": 29,
+      "issues": [
+        "unfulfilled"
+      ],
+      "trace": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "local"
+      ],
+      "tokens": 202,
+      "ms": 628,
+      "outcome": "I couldn’t find 2 matching portions within ₹1000 in Pune. Would you like fewer portions or a different dish?"
+    },
+    {
+      "id": 30,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D0744",
+          1
+        ]
+      ],
+      "orders": 1,
+      "total": 338,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "local",
+        "rules",
+        "rules"
+      ],
+      "tokens": 293,
+      "ms": 1411,
+      "outcome": "ordered"
+    },
+    {
+      "id": 31,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "local"
+      ],
+      "tokens": 206,
+      "ms": 670,
+      "outcome": "No matching dish in Bengaluru within ₹1000 for 1. Try a different dish or limit."
+    },
+    {
+      "id": 32,
+      "issues": [],
+      "trace": [
+        "view_cart"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "ms": 18,
+      "outcome": "Which dish should I change the quantity of?"
+    },
+    {
+      "id": 33,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "local"
+      ],
+      "tokens": 195,
+      "ms": 530,
+      "outcome": "No matching dish in Delhi within ₹1000 for 1. Try a different dish or limit."
+    },
+    {
+      "id": 34,
+      "issues": [
+        "unfulfilled"
+      ],
+      "trace": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "local"
+      ],
+      "tokens": 202,
+      "ms": 575,
+      "outcome": "No matching dish in Hyderabad within ₹150 for 1. Try a different dish or limit."
+    },
+    {
+      "id": 35,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D0723",
+          1
+        ]
+      ],
+      "orders": 1,
+      "total": 286,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "local",
+        "rules",
+        "rules"
+      ],
+      "tokens": 298,
+      "ms": 1292,
+      "outcome": "ordered"
+    },
+    {
+      "id": 36,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D0277",
+          2
+        ]
+      ],
+      "orders": 1,
+      "total": 818,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "local",
+        "rules",
+        "rules"
+      ],
+      "tokens": 301,
+      "ms": 1433,
+      "outcome": "ordered"
+    },
+    {
+      "id": 37,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D1354",
+          1
+        ]
+      ],
+      "orders": 1,
+      "total": 100,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "local",
+        "rules",
+        "rules"
+      ],
+      "tokens": 287,
+      "ms": 1253,
+      "outcome": "ordered"
+    },
+    {
+      "id": 38,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "local"
+      ],
+      "tokens": 206,
+      "ms": 649,
+      "outcome": "No matching dish in Mumbai within ₹1000 for 1. Try a different dish or limit."
+    },
+    {
+      "id": 39,
+      "issues": [],
+      "trace": [
+        "view_cart"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "ms": 17,
+      "outcome": "Which dish should I change the quantity of?"
+    },
+    {
+      "id": 40,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "local"
+      ],
+      "tokens": 195,
+      "ms": 634,
+      "outcome": "No matching dish in Hyderabad within ₹1000 for 1. Try a different dish or limit."
+    }
+  ]
+}

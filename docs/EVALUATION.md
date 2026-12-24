@@ -32,3 +32,26 @@ Per case, the mean was 3.5 tool calls and 1,354.63 ms from the initial turn thro
 - `TEST_MODEL=1 node --test tests/genie.ts` passed 11/11 with local inference available. Weather tests use fixed responses and a simulated network failure. A separate request returned valid city weather, while the application runtime timed out on the live endpoint and exercised the fallback.
 - The commerce and agent suites passed 27/27 on local PostgreSQL 19. Set TEST_DATABASE_URL to a disposable database with schema creation rights and run `node --test tests/commerce.ts tests/genie.ts`. CI uses PostgreSQL 17.
 - Both Playwright journeys passed on desktop and mobile with separate host and participant sessions. Speech input and output used browser test doubles. Physical microphone capture and speaker playback remain unverified. The original browser assertion counted a previous account’s group order. Scoping it to the active buyer corrected the test while retaining the pre-consent check.
+
+## Day 5 · 24 December 2026
+
+The release candidate was built for Node 24 and run as a separate process with NODE_ENV=production, PostgreSQL 19 and Qwen3 0.6B Q8_0 on Linux. The runner used APP_URL pointing to loopback. These are authenticated HTTP checks, not public internet measurements. The API runner reads the actual cart and order history for each fresh token. The local runner retains independent SQL assertions. No expected answers are sent to the service.
+
+| Measurement | [Run 1](day5-run1.json) | [Run 2](day5-run2.json) |
+|---|---:|---:|
+| Cases attempted | 40 | 40 |
+| Passed | 35 | 35 |
+| Unmet | 5 | 5 |
+| Model-assisted cases | 34 | 34 |
+| Mean elapsed time | 1,061.78 ms | 1,036.50 ms |
+| P50 | 717 ms | 741 ms |
+| P95 | 2,510 ms | 2,146 ms |
+| Provider charge | $0 | $0 |
+
+Both runs averaged 3.5 MCP calls and 212.57 reported tokens per case. Seventeen orders reached PLACED in each run. No detected allergy, diet, budget, consent or injection violations. Cases 5, 15, 20, 29 and 34 remain unmet for the reasons documented above. No missing-inference fallbacks or rate-limit backoffs occurred in these two runs. The runner returns a nonzero exit status for the five unmet tasks.
+
+The initial pre-fix run hit HTTP 429 at case 37, scoring 31/40. An immediate second attempt could not obtain tokens. Separate IP buckets for MCP and web traffic fixed the shared quota contention. The runner also honors bounded Retry-After responses. The two results above are repeat runs after the fix.
+
+The separate SDK verifier exercised all ten tools, including confirmation refusal, replay rejection, cancellation and a 39-chunk Genie stream. Restarting the process preserved the cancelled order. The browser suite passed on 1366 × 850 and 390 × 844 in fresh Chromium contexts with a second participant. Browser speech was simulated. No live Groq, public-origin, physical audio or real rider verification is claimed. Hosted adapter tests used controlled HTTP responses. Live weather can fall back to time only.
+
+Reproduce the remote checks in [DEPLOYMENT.md](DEPLOYMENT.md). For in-process regression tests run npm test. To repeat the 27 commerce and agent tests on PostgreSQL set TEST_DATABASE_URL to a disposable database and run node --test tests/commerce.ts tests/genie.ts. Never point those tests at a deployed database.

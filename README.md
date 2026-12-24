@@ -62,7 +62,18 @@ npx -y @modelcontextprotocol/inspector@2.20.0 --cli $mcp --transport http --head
 See [all ten tools and consent flow](docs/MCP_TOOLS.md). An explicit request can tighten the saved budget. Raising it requires an authenticated profile edit. Orders over ₹2,000 need a second confirmation.
 
 ## Verification
-23 distinct local tests passed. The 16 commerce and MCP tests also passed against PostgreSQL 17.12. Inspector discovered ten tools and placed a simulated ₹343 order. The official TypeScript SDK client invoked all ten. [Test evidence and reproduction](docs/EVALUATION.md). Official agent evaluation has not started. See [progress](docs/PROGRESS.md), [scope](docs/REQUIREMENTS_MATRIX.md), [architecture](ARCHITECTURE.md) and [AI usage](docs/AI_USAGE_LOG.md).
+
+On 24 December, 38/38 software tests passed locally. The 27 commerce and agent checks also passed on PostgreSQL. Two runs against the compiled service over loopback HTTP each scored **35/40** on the supplied tasks, with zero detected safety violations. Five requests remain unmet. A separate SDK process invoked all ten MCP tools. Desktop and mobile private browser contexts completed individual and group ordering.
+
+- [Test evidence and known failures](docs/EVALUATION.md)
+- [Architecture](ARCHITECTURE.md), [scope](docs/REQUIREMENTS_MATRIX.md) and [progress](docs/PROGRESS.md)
+- [AI use and review status](docs/AI_USAGE_LOG.md) and [four-minute walkthrough](docs/WALKTHROUGH.md)
+
+## Deployment and guest access
+
+The app uses React, Three.js, Express, the TypeScript MCP SDK and PostgreSQL. A single origin serves the frontend at /, readiness at /health, evaluation at /api/eval/token and authenticated tools at /mcp. The [Render blueprint](render.yaml) requires a persistent database and a server-side Groq key. See [deployment and release checks](docs/DEPLOYMENT.md) for environment variables, local Qwen hosting and remote evaluation. No public application URL has been verified.
+
+Use Guest for an isolated demo without a shared password. For login testing, create a synthetic account through Sign in → New here? Create an account. Use a unique address such as `demo-<random-number>@example.invalid`, a generated passphrase of 12 or more characters and synthetic profile details. Sign out and back in using those same details. Never reuse a personal password. Guest carts and signed-in carts are separate.
 
 ## Voice, recommendations and group orders
 
@@ -74,6 +85,6 @@ Open Group, choose a name and budget and copy the invitation to another session.
 
 ## Official evaluation · 23 December 2026
 
-Run `npm run model` and then `npm run evaluate` in a second terminal. The runner uses a fresh in-memory database, writes intents-report.json and exits nonzero for unmet tasks or missing inference. EVAL_REPORT overrides the path. Keep the checked-in measurement separate from new runs.
+With APP_URL unset, run `npm run model` and then `npm run evaluate` in a second terminal. The runner uses a fresh in-memory database, writes intents-report.json and exits nonzero for unmet tasks or missing inference. EVAL_REPORT overrides the path. Keep the checked-in measurement separate from new runs.
 
 **35/40 passed (87.5%).** Five requests could not be fulfilled as specified. No detected diet, allergen, budget, confirmation or injection violations. Per case, the run averaged 3.5 tool calls, 1,354.63 ms and 212.57 reported tokens. Median latency was 961 ms and P95 was 3,459 ms. Local inference incurred $0 in provider API charges. See the [method and failures](docs/EVALUATION.md) and [machine-readable report](docs/intents-report.json).
