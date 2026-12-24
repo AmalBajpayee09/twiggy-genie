@@ -237,7 +237,7 @@ function App() {
             mode: (
               {
                 local: "Local Qwen",
-                groq: "Groq · Llama",
+                groq: "Groq · GPT-OSS",
                 unavailable: "Basic mode · model offline",
                 rules: "Guided action",
               } as Record<string, string>

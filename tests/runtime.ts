@@ -46,6 +46,9 @@ test("hosted model adapter limits tool arguments and validates every streamed fr
       );
       assert.equal(init?.redirect, "error");
       const data = JSON.parse(String(init?.body));
+      assert.equal(data.model, "openai/gpt-oss-20b");
+      assert.equal(data.include_reasoning, false);
+      assert.equal(data.reasoning_effort, "low");
       if (data.stream) {
         assert.ok(!data.grammar);
         const line = invalid

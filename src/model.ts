@@ -23,15 +23,41 @@ async function request(body: object, signal: AbortSignal) {
           : {}),
       },
       body: JSON.stringify({
-        model: hosted ? "llama-3.3-70b-versatile" : "qwen3",
+        model: hosted ? "openai/gpt-oss-20b" : "qwen3",
         temperature: 0,
-        max_tokens: 96,
+        ...(hosted
+          ? {
+              max_completion_tokens: 512,
+              reasoning_effort: "low",
+              include_reasoning: false,
+            }
+          : { max_tokens: 96 }),
         ...body,
       }),
       signal: AbortSignal.any([signal, AbortSignal.timeout(12000)]),
     },
   );
-  if (!response.ok || !response.body) throw Error("MODEL_UNAVAILABLE");
+  if (!response.ok || !response.body) {
+    if (hosted) {
+      const code = (await response.json().catch(() => null))?.error?.code;
+      const known = [
+        "invalid_api_key",
+        "model_not_found",
+        "rate_limit_exceeded",
+        "model_decommissioned",
+        "tool_use_failed",
+        "model_permission_blocked_org",
+        "invalid_request_error",
+        "model_permission_blocked_project",
+      ];
+      console.warn(
+        "Groq HTTP",
+        response.status,
+        known.includes(code) ? code : "request rejected",
+      );
+    }
+    throw Error("MODEL_UNAVAILABLE");
+  }
   return response;
 }
 export async function plan(text: string, usage: Usage, signal: AbortSignal) {
@@ -61,19 +87,25 @@ export async function plan(text: string, usage: Usage, signal: AbortSignal) {
             },
           },
         ],
-        parallel_tool_calls: false,
+        ...(process.env.GENIE_MODEL === "groq"
+          ? {}
+          : { parallel_tool_calls: false }),
         tool_choice: "required",
       },
       signal,
     );
     const result = await res.json();
     usage.tokens += result.usage?.total_tokens ?? 0;
-    const tool = result.choices[0].message.tool_calls[0].function;
+    const actions = result.choices[0].message.tool_calls;
+    if (actions?.length !== 1) throw Error();
+    const tool = actions[0].function;
     if (tool.name !== "search_restaurants") throw Error();
     const args = selection.parse(JSON.parse(tool.arguments));
     usage.provider = process.env.GENIE_MODEL === "groq" ? "groq" : "local";
     return args;
   } catch {
+    if (process.env.GENIE_MODEL === "groq")
+      console.warn("Groq search planning unavailable");
     usage.provider = "unavailable";
     return;
   }
@@ -161,6 +193,7 @@ export async function narrate(
     }
     if (!allowed.includes(out)) throw Error();
   } catch {
+    if (hosted) console.warn("Groq narration incomplete");
     usage.provider = "unavailable";
     if (out)
       write((allowed.find((x) => x.startsWith(out)) ?? out).slice(out.length));
