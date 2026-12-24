@@ -30,6 +30,7 @@ export function chat(
       [u.id],
     );
     res.json({
+      hosted: process.env.GENIE_MODEL === "groq",
       turns: row?.turns ?? [],
       memory: await preferences(db, u.id),
       orders: await history(db, u.id),

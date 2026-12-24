@@ -71,6 +71,7 @@ function App() {
     [dialog, open] = useState(""),
     [profile, setProfile] = useState(initial),
     [member, setMember] = useState(false);
+  const [hosted, setHosted] = useState(false);
   const [busy, setBusy] = useState(false),
     [ready, setReady] = useState(false),
     [error, fail] = useState(""),
@@ -105,6 +106,7 @@ function App() {
         .then(setCart)
         .catch(() => setCart(undefined)),
       api<Snapshot>("genie").then((s) => {
+        setHosted(s.hosted);
         log(s.turns.map((t) => ({ ...t, id: crypto.randomUUID() })));
         learn(s.memory);
         setOrders(s.orders);
@@ -231,6 +233,7 @@ function App() {
             mode: (
               {
                 local: "Local Qwen",
+                groq: "Groq · Llama",
                 unavailable: "Basic mode · model offline",
                 rules: "Guided action",
               } as Record<string, string>
@@ -395,7 +398,9 @@ function App() {
                 </h1>
                 <p>
                   Tell me your mood, budget or cravings. <br />
-                  I’ll find the food and handle the rest.
+                  {hosted
+                    ? "Groq processes search messages. Keep details private."
+                    : "I’ll find the food and handle the rest."}
                 </p>
                 <Composer ask={ask} busy={disabled} />
                 <div className="chips prompts">
@@ -499,6 +504,11 @@ function App() {
                 </button>
               </div>
               <div className="transcript" aria-live="polite">
+                {hosted && (
+                  <small>
+                    Groq processes search messages. Use demo details only.
+                  </small>
+                )}
                 {turns.map((t) => (
                   <div className="turn" key={t.id}>
                     <div className="bubble">{t.question}</div>

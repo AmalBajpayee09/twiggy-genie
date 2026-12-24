@@ -32,7 +32,9 @@ export async function preferences(db: Database, id: string) {
     : [];
   const counts = new Map<string, number>();
   const fav = (k: string) => counts.set(k, (counts.get(k) ?? 0) + 1);
-  const list = await db.query("select id,name,cuisine from restaurants");
+  const list = orders.length
+    ? await db.query("select id,name,cuisine from restaurants")
+    : [];
   const lookup = new Map(list.map((r) => [r.id, r]));
   const items = orders.flatMap((o) => o.receipt.items);
   for (const d of items) fav(d.id);

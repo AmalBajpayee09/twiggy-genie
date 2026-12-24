@@ -43,6 +43,12 @@
     "prepare": "git config --local core.hooksPath .githooks || true",
     "model": "node scripts/model.mjs",
     "browser": "node scripts/browser.mjs",
-    "evaluate": "node scripts/evaluate.mjs"
+    "evaluate": "node scripts/evaluate.mjs",
+    "verify": "node scripts/verify.mjs",
+    "serve": "node scripts/serve.mjs",
+    "prepare-catalogue": "node scripts/prepare-catalogue.mjs"
+  },
+  "engines": {
+    "node": "24.x"
   }
 }

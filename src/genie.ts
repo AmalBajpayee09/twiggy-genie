@@ -375,12 +375,17 @@ export async function runGenie(
       /\b(chicken|meat|nonveg|mutton|fish|prawn|crab|seafood)\b/.test(s)
     )
       return write(errors.DIET_CONFLICT);
-    const memory = await preferences(db, owner);
+    const personal = !swap && !words.length && !from && !usual;
+    const [memory, condition, ai] = await Promise.all([
+      preferences(db, owner),
+      personal ? weather(profile.city) : "",
+      plan(body.text, usage, signal),
+    ]);
     if (usual && !memory.dish_id)
       return write(
         "I don’t have a completed favourite yet. What would you like instead?",
       );
-    const ai = await plan(body.text, usage, signal);
+
     const extracted = foodWords(normalize(ai?.query ?? "")).filter((w) =>
       s.includes(w),
     );
@@ -416,8 +421,7 @@ export async function runGenie(
           (!usual || d.id === memory.dish_id) &&
           terms.every((w) => d.name.toLowerCase().includes(w)),
       );
-    const personal = !swap && !words.length && !from && !usual;
-    const ctx = context(s, personal ? await weather(profile.city) : "");
+    const ctx = context(s, condition);
     const score = (d: Dish) =>
       /fast|quick|soon/.test(s)
         ? -d.eta_minutes
@@ -428,9 +432,11 @@ export async function runGenie(
             d.eta_minutes / 150 +
             (d.id === memory.dish_id?.toString() ? 0.3 : 0);
     options.sort((a, b) => score(b) - score(a));
-    const picks = options
-      .filter((d, i) => options.findIndex((x) => x.name === d.name) === i)
-      .slice(0, 3);
+    const picks: typeof options = [];
+    for (const option of options) {
+      if (!picks.some((p) => p.name === option.name)) picks.push(option);
+      if (picks.length === 3) break;
+    }
     const top = picks[0];
     if (!top && n > 1 && !old)
       return write(

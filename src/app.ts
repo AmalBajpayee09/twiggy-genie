@@ -1,3 +1,4 @@
+import { proxyHops } from "./runtime.ts";
 import { groups } from "./groups.ts";
 import { chat } from "./chat.ts";
 import { mount } from "./transport.ts";
@@ -83,6 +84,7 @@ export async function principal(q: Query, req: Request) {
 export function createApp(db: Database) {
   const app = express();
   app.disable("x-powered-by");
+  app.set("trust proxy", proxyHops());
   app.use(helmet(), (_req, res, next) => {
     res.set("Cache-Control", "no-store");
     next();
@@ -95,9 +97,22 @@ export function createApp(db: Database) {
       legacyHeaders: false,
       message: { error: "RATE_LIMITED" },
     });
-  app.use(limit(600), express.json({ limit: "12kb" }));
+  // Each Genie turn uses its own SDK request sequence. Keep the two IP quotas independent.
+  const mcpQuota = limit(600),
+    webQuota = limit(600);
+  app.use(
+    (req, res, next) =>
+      (/^\/mcp\/?$/i.test(req.path) ? mcpQuota : webQuota)(req, res, next),
+    express.json({ limit: "12kb" }),
+  );
   app.get("/health", async (_req, res) => {
-    await db.query("select 1 from restaurants limit 1");
+    const [state] = await db.query(
+      "select exists(select 1 from restaurants) and exists(select 1 from dishes) as ready",
+    );
+    if (!state.ready) {
+      res.status(503).json({ ok: false });
+      return;
+    }
     res.json({ ok: true });
   });
   async function register(
@@ -205,7 +220,14 @@ export function createApp(db: Database) {
     return { id, profile, version };
   });
   app.use(express.static("public"));
-  app.use(express.static("dist/web"));
+  app.use(
+    express.static("dist/web", {
+      setHeaders(res, path) {
+        if (/-[A-Z0-9]{8}\.(js|woff2)$/.test(path))
+          res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+      },
+    }),
+  );
   mount(app, db, async (req) => (await principal(db.query, req)).id);
   const handler: ErrorRequestHandler = (err, _req, res, _next) => {
     if (err instanceof Failure)

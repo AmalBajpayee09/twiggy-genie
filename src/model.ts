@@ -2,23 +2,35 @@ import { z } from "zod";
 import type { Dish } from "./contracts.ts";
 export type Usage = {
   tokens: number;
-  provider: "local" | "rules" | "unavailable";
+  provider: "local" | "groq" | "rules" | "unavailable";
   streamed: boolean;
 };
 const selection = z.strictObject({ query: z.string().max(80) });
 async function request(body: object, signal: AbortSignal) {
-  const response = await fetch("http://127.0.0.1:8491/v1/chat/completions", {
-    method: "POST",
-    redirect: "error",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model: "qwen3",
-      temperature: 0,
-      max_tokens: 96,
-      ...body,
-    }),
-    signal: AbortSignal.any([signal, AbortSignal.timeout(12000)]),
-  });
+  const hosted = process.env.GENIE_MODEL === "groq";
+  if (hosted && !process.env.GROQ_API_KEY) throw Error("MODEL_UNAVAILABLE");
+  const response = await fetch(
+    hosted
+      ? "https://api.groq.com/openai/v1/chat/completions"
+      : "http://127.0.0.1:8491/v1/chat/completions",
+    {
+      method: "POST",
+      redirect: "error",
+      headers: {
+        "Content-Type": "application/json",
+        ...(hosted
+          ? { Authorization: "Bearer " + process.env.GROQ_API_KEY }
+          : {}),
+      },
+      body: JSON.stringify({
+        model: hosted ? "llama-3.3-70b-versatile" : "qwen3",
+        temperature: 0,
+        max_tokens: 96,
+        ...body,
+      }),
+      signal: AbortSignal.any([signal, AbortSignal.timeout(12000)]),
+    },
+  );
   if (!response.ok || !response.body) throw Error("MODEL_UNAVAILABLE");
   return response;
 }
@@ -59,7 +71,7 @@ export async function plan(text: string, usage: Usage, signal: AbortSignal) {
     const tool = result.choices[0].message.tool_calls[0].function;
     if (tool.name !== "search_restaurants") throw Error();
     const args = selection.parse(JSON.parse(tool.arguments));
-    usage.provider = "local";
+    usage.provider = process.env.GENIE_MODEL === "groq" ? "groq" : "local";
     return args;
   } catch {
     usage.provider = "unavailable";
@@ -74,7 +86,8 @@ export async function narrate(
   signal: AbortSignal,
   write: (text: string) => void,
 ) {
-  if (usage.provider !== "local") return;
+  const hosted = usage.provider === "groq";
+  if (!hosted && usage.provider !== "local") return;
   const name = d.name.replace(/[^a-zA-Z0-9 ()-]/g, "").trim();
   const choices = [
     ["My pick is ", "I’d try ", "Take a look at "],
@@ -102,22 +115,26 @@ export async function narrate(
         messages: [
           {
             role: "system",
-            content:
-              "Introduce the suggested dish using only the supplied fields. Give price and estimated delivery or spice level.",
+            content: hosted
+              ? "Pick one supplied sentence. Output it verbatim, with no quotes or commentary."
+              : "Introduce the suggested dish using only the supplied fields. Give price and estimated delivery or spice level.",
           },
           {
             role: "user",
-            content: JSON.stringify({
-              name,
-              price: d.price,
-              eta: d.eta_minutes,
-              spice: d.spice_level,
-            }),
+            content: JSON.stringify(
+              hosted
+                ? allowed.slice(0, 3)
+                : {
+                    name,
+                    price: d.price,
+                    eta: d.eta_minutes,
+                    spice: d.spice_level,
+                  },
+            ),
           },
         ],
-        grammar,
         stream: true,
-        stream_options: { include_usage: true },
+        ...(hosted ? {} : { grammar, stream_options: { include_usage: true } }),
       },
       signal,
     );
@@ -132,7 +149,8 @@ export async function narrate(
       for (const line of lines) {
         if (!line.startsWith("data:") || line.includes("[DONE]")) continue;
         const event = JSON.parse(line.slice(5));
-        usage.tokens += event.usage?.total_tokens ?? 0;
+        usage.tokens +=
+          event.usage?.total_tokens ?? event.x_groq?.usage?.total_tokens ?? 0;
         const token = event.choices?.[0]?.delta?.content;
         if (!token) continue;
         if (!allowed.some((x) => x.startsWith(out + token))) throw Error();

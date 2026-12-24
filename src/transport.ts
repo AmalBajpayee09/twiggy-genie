@@ -1,3 +1,4 @@
+import { appOrigin } from "./runtime.ts";
 import type { Express, Request } from "express";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
@@ -119,7 +120,7 @@ export function mount(
   });
   app.all("/mcp", async (req, res) => {
     const origin = req.get("Origin");
-    if (origin && origin !== process.env.APP_ORIGIN) {
+    if (origin && origin !== appOrigin()) {
       res.status(403).json({ error: "FORBIDDEN" });
       return;
     }

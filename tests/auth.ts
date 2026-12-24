@@ -136,3 +136,12 @@ test("oversize and evaluation quota", async () => {
   }
   assert.fail("missing rate limit");
 });
+test("web and MCP quotas are independent and both require normal authorization", async () => {
+  await fetch(root + "profile");
+  const web = await fetch(root + "profile");
+  const mcp = await fetch(root.replace("/api/", "/mcp"), { method: "POST" });
+  assert.equal(web.status, 401);
+  assert.equal(mcp.status, 401);
+  assert.equal(mcp.headers.get("ratelimit-remaining"), "599");
+  assert.notEqual(web.headers.get("ratelimit-remaining"), "599");
+});

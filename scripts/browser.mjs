@@ -1,3 +1,4 @@
+import { target } from "./target.mjs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -7,11 +8,12 @@ import { createApp } from "../dist/src/app.js";
 import { seed } from "../dist/src/data.js";
 process.env.ORDER_STEP_MS = "30000";
 if (process.env.TEST_MODEL !== "1") process.env.GENIE_MODEL = "off";
-const db = await connect("", "memory://");
-await seed(db);
-const server = createApp(db).listen(0, "127.0.0.1");
-await once(server, "listening");
-const site = `http://127.0.0.1:${server.address().port}`;
+const remote = process.env.APP_URL ? target(process.env.APP_URL) : null;
+const db = remote ? null : await connect("", "memory://");
+if (db) await seed(db);
+const server = db ? createApp(db).listen(0, "127.0.0.1") : null;
+if (server) await once(server, "listening");
+const site = remote ?? `http://127.0.0.1:${server.address().port}`;
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_BIN || undefined,
   args: ["--enable-unsafe-swiftshader", "--disable-dev-shm-usage"],
@@ -26,7 +28,7 @@ try {
       viewport: { width, height },
       reducedMotion: width < 500 ? "reduce" : "no-preference",
     });
-    page.setDefaultTimeout(18000);
+    page.setDefaultTimeout(remote ? 90000 : 30000);
     page.on("pageerror", (e) => failures.push(e.message));
     page.on("console", (m) => {
       if (m.type() === "error" && !m.text().includes("favicon"))
@@ -152,15 +154,28 @@ try {
       await page.locator(".cards .add").first().click();
       await page.locator(".receipt").waitFor();
       await shot("preview");
-      assert.equal(
-        (
-          await db.query(
-            "select id from orders where owner=(select id from accounts where email=$1)",
-            [email],
-          )
-        ).length,
-        0,
-      );
+      if (db) {
+        assert.equal(
+          (
+            await db.query(
+              "select id from orders where owner=(select id from accounts where email=$1)",
+              [email],
+            )
+          ).length,
+          0,
+        );
+      } else {
+        const count = await page.evaluate(async () => {
+          const response = await fetch("/api/genie", {
+            headers: {
+              Authorization: "Bearer " + sessionStorage.getItem("token"),
+            },
+          });
+          if (!response.ok) throw Error("history unavailable");
+          return (await response.json()).orders.length;
+        });
+        assert.equal(count, 0);
+      }
       await page.locator(".receipt .primary").click();
       await page.locator(".tracking").waitFor();
       await page.waitForFunction(
@@ -212,10 +227,7 @@ try {
       }
       console.log("Browser journey passed", width, height);
     } catch (e) {
-      console.error(
-        (await page.locator("body").innerText()).slice(-600),
-        failures,
-      );
+      console.error("Browser check failed at viewport", width, height);
       await shot("failed");
       throw e;
     } finally {
@@ -225,6 +237,6 @@ try {
   assert.deepEqual(failures, []);
 } finally {
   await browser.close();
-  server.close();
-  await db.close();
+  server?.close();
+  await db?.close();
 }

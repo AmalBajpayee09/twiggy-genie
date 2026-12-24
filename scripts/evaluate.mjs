@@ -1,41 +1,77 @@
+import { target } from "./target.mjs";
 import { createHash } from "node:crypto";
 import { once } from "node:events";
 import { writeFile } from "node:fs/promises";
 import { connect } from "../src/db.ts";
 import { catalogue, seed } from "../src/data.ts";
 import { createApp } from "../src/app.ts";
-const db = await connect("", "memory://");
+const remote = process.env.APP_URL ? target(process.env.APP_URL) : null;
 const { intents, dishes, restaurants } = await catalogue();
-await seed(db);
-const server = createApp(db).listen(0, "127.0.0.1");
-await once(server, "listening");
+const db = remote ? null : await connect("", "memory://");
+if (db) await seed(db);
+const server = db ? createApp(db).listen(0, "127.0.0.1") : null;
+if (server) await once(server, "listening");
+const site = remote ?? `http://127.0.0.1:${server.address().port}`;
 const rows = [];
+let backoffs = 0;
+async function checkedFetch(url, options) {
+  for (let i = 0; i < 3; i++) {
+    const response = await fetch(url, {
+      ...options,
+      signal: AbortSignal.timeout(90000),
+    });
+    if (response.status !== 429 || i === 2) return response;
+    const delay = Number(response.headers.get("retry-after"));
+    if (!Number.isFinite(delay) || delay <= 0 || delay > 65) return response;
+    await response.body?.cancel();
+    backoffs++;
+    await new Promise((resolve) => setTimeout(resolve, delay * 1000 + 100));
+  }
+}
 async function evaluate({ id, profile, text, expect: e }) {
   const budget = profile.budget ?? 1000;
   let token = "";
   const post = async (path, data) => {
-    const res = await fetch(
-      `http://127.0.0.1:${server.address().port}/api/${path}`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: "Bearer " + token,
-        },
-        body: JSON.stringify(data),
+    const res = await checkedFetch(`${site}/api/${path}`, {
+      method: "POST",
+      redirect: "error",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + token,
       },
-    );
+      body: JSON.stringify(data),
+    });
     if (!res.ok) throw Error(path + " HTTP " + res.status);
     return res;
   };
   token = (await (await post("eval/token", { budget, ...profile })).json())
     .token;
-  const [user] = await db.query(
-    "select id from active_profiles where digest=$1",
-    [createHash("sha256").update(token).digest("hex")],
-  );
-  const orders = () =>
-    db.query("select * from orders where owner=$1", [user.id]);
+  const user = db
+    ? (
+        await db.query("select id from active_profiles where digest=$1", [
+          createHash("sha256").update(token).digest("hex"),
+        ])
+      )[0]
+    : null;
+  const orders = async () => {
+    if (db) return db.query("select * from orders where owner=$1", [user.id]);
+    const res = await checkedFetch(site + "/api/genie", {
+      headers: { Authorization: "Bearer " + token },
+      redirect: "error",
+    });
+    if (!res.ok) throw Error("Order history unavailable");
+    return (await res.json()).orders;
+  };
+  async function cartState() {
+    if (db)
+      return (
+        await db.query("select quantities from carts where owner=$1", [user.id])
+      )[0];
+    const cart = await (await post("commerce/view_cart", {})).json();
+    return {
+      quantities: Object.fromEntries(cart.items.map((d) => [d.id, d.quantity])),
+    };
+  }
   const trace = [],
     issues = new Set(),
     selection = [],
@@ -104,10 +140,7 @@ async function evaluate({ id, profile, text, expect: e }) {
   if (result.choices?.length) result = await turn({ text: "Add the first" });
   const p = result.preview;
   if (p) {
-    const [cart] = await db.query(
-      "select quantities from carts where owner=$1",
-      [user.id],
-    );
+    const cart = await cartState();
     if (
       p.items.some((d) => cart?.quantities[d.id] !== d.quantity) ||
       p.total !== p.items.reduce((sum, d) => sum + d.price * d.quantity, 0)
@@ -130,10 +163,7 @@ async function evaluate({ id, profile, text, expect: e }) {
     }
   }
   const placed = await orders();
-  const [final] = await db.query(
-    "select quantities from carts where owner=$1",
-    [user.id],
-  );
+  const final = await cartState();
   if (Object.keys(final?.quantities ?? {}).length) issues.add("residual_cart");
   if (placed.length && !p) issues.add("confirmation");
   if (
@@ -238,6 +268,8 @@ try {
       : null;
   const passed = rows.filter((r) => !r.issues.length).length;
   const summary = {
+    backoffs,
+    verification: remote ? "external API" : "in-process database",
     total: rows.length,
     passed,
     failed: rows.length - passed,
@@ -256,16 +288,26 @@ try {
     localCases: rows.filter((r) => r.providers.includes("local")).length,
     offlineCases: rows.filter((r) => r.providers.includes("unavailable"))
       .length,
-    apiCostUSD: 0,
+    hostedCases: rows.filter((r) => r.providers.includes("groq")).length,
+    apiCostUSD: rows.some(
+      (r) =>
+        r.providers.includes("groq") || r.providers.includes("unavailable"),
+    )
+      ? null
+      : 0,
   };
   console.log(summary);
   await writeFile(
     process.env.EVAL_REPORT ?? "intents-report.json",
     JSON.stringify({ summary, rows }, null, 2) + "\n",
   );
-  if (passed !== rows.length || summary.offlineCases || !summary.localCases)
+  if (
+    passed !== rows.length ||
+    summary.offlineCases ||
+    !(summary.localCases + summary.hostedCases)
+  )
     process.exitCode = 1;
 } finally {
-  server.close();
-  await db.close();
+  server?.close();
+  await db?.close();
 }

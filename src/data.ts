@@ -45,7 +45,7 @@ const dish = z.strictObject({
   prep_minutes: positive,
   rating,
 });
-export async function catalogue() {
+export async function archive() {
   const bytes = process.env.DATASET_ZIP
     ? await readFile(process.env.DATASET_ZIP)
     : new Uint8Array(
@@ -61,7 +61,10 @@ export async function catalogue() {
     "c05d33d4d9099778d618b759b38c6c995690047e83b50cb12ba56ad35ce5c68f",
     "Unexpected v1 archive",
   );
-  const zip = unzipSync(bytes);
+  return bytes;
+}
+export async function catalogue() {
+  const zip = unzipSync(await archive());
   const file = (name: string) => strFromU8(zip[`twiggy_genie_v1/${name}`]);
   const restaurants = restaurant
     .array()

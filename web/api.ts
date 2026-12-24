@@ -31,7 +31,12 @@ export type Turn = {
   trace?: Tool[];
   mode?: string;
 };
-export type Snapshot = { orders: Order[]; memory: Memory; turns: Turn[] };
+export type Snapshot = {
+  hosted: boolean;
+  orders: Order[];
+  memory: Memory;
+  turns: Turn[];
+};
 export const cities: Record<string, number[]> = {
   Bengaluru: [12.9716, 77.5946],
   Mumbai: [19.076, 72.8777],
