@@ -44,3 +44,16 @@ Start with “chicken biryani for two” on a non-vegetarian Delhi profile. The 
 For the office request, distinguish the ten-portion floor (₹920 for any eligible dish) from the unavailable paneer biryani. A ₹400 profile cannot exercise the ₹2,000 challenge. Demonstrate the real challenge separately with six D0001 portions at ₹343 each on a ₹2,500 Bengaluru profile.
 
 The four-minute demonstration is practice for the longer individual walkthrough. Explain your own review of the code and the changes you checked. Disclose AI assistance and any untested paths. Do not claim manual testing you have not performed.
+
+## Rehearse the release
+
+Use the backend in APP_URL and run `node scripts/rehearse.mjs`. This creates a fresh evaluation profile, places one simulated order and waits about two minutes for delivery. The command checks the spicy dosa, a two-portion edit, a diet conflict, an explicit checkout, a dictated yes that must not place an order, a confirmed yes, Hinglish, meal context, the delivered favourite and a memory reset. It reports weather separately. Browser tests cover the group invite. Speak into a real microphone and try the read-aloud control on the presentation browser.
+
+### Questions worth practising
+
+1. **Why does checkout need proof?** Trace the pending digest in src/genie.ts to the owner, cart version and expiry checks in src/orders.ts. A stale review cannot authorize a changed cart. Above ₹2,000 the server issues another challenge. External MCP clients must ask the human for consent.
+2. **Why ask about the cheaper option?** Show “Suggest dosa under ₹400”, then “The cheaper one please”. The agent compares only the saved candidates that still pass the filters. When two tie, it shows both. Ask to add one before checkout.
+3. **What did testing uncover?** A ₹1,000 profile originally allowed a ₹272 preview after “My budget is 200”. Show the regression test in tests/genie.ts, the parsed budget in src/intent.ts and the stricter ceiling in src/catalogue.ts. Repeat with lactose intolerance and paneer. A menu tag cannot verify kitchen cross-contact.
+4. **What does the model decide?** It can propose a food term and ranking preference. Structured server filters and MCP tools validate the result. A single known food does not need a second CPU call to select the same word. The model still streams the verified suggestion. Some turns are rules only.
+5. **What happens when a provider is slow?** Show the provider label, the single CPU slot, the queue deadline and the fallback if busy. Show how a delayed city weather result can populate the next suggestion without blocking checkout.
+6. **What did AI help with?** Review the actual work log and trace one patch from failing assertion to live evidence. Describe your own checks accurately. Be ready to explain a remaining failure and how you would diagnose it.

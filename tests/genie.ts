@@ -542,3 +542,46 @@ test("slow weather fills the city cache after a meal-only response", async () =>
     else process.env.WEATHER = prev;
   }
 });
+
+test("weather throttle selects the current MET forecast and credits its source", async () => {
+  const { weather, context } = await import("../src/context.ts");
+  const prev = process.env.WEATHER,
+    original = globalThis.fetch;
+  process.env.WEATHER = "on";
+  let calls = 0;
+  globalThis.fetch = async (url, init) => {
+    calls++;
+    if (String(url).includes("open-meteo.com"))
+      return new Response(null, { status: 429 });
+    assert.match(String(url), /^https:\/\/api\.met\.no\//);
+    assert.ok(
+      new Headers(init?.headers).get("user-agent")?.includes("TwiggyGenie"),
+    );
+    const hour = new Date().setUTCMinutes(0, 0, 0);
+    return Response.json({
+      properties: {
+        timeseries: [-1, 0].map((i) => ({
+          time: new Date(hour + i * 3600000).toISOString(),
+          data: {
+            instant: { details: { air_temperature: i === 0 ? 32 : 12 } },
+            next_1_hours: { details: { precipitation_amount: 0 } },
+          },
+        })),
+      },
+    });
+  };
+  try {
+    const result = await weather("Pune");
+    assert.equal(result, "forecast:heat");
+    assert.match(
+      context("lunch", result).label,
+      /heat city forecast \(MET Norway\)/,
+    );
+    assert.equal(await weather("Chennai"), result);
+    assert.equal(calls, 3);
+  } finally {
+    globalThis.fetch = original;
+    if (prev === undefined) delete process.env.WEATHER;
+    else process.env.WEATHER = prev;
+  }
+});

@@ -87,7 +87,7 @@ try {
   );
   const rec = await say("Recommend something");
   assert.match(rec.reply, /late night|breakfast|lunch|dinner|snack/);
-  console.log("Weather label", rec.reply.includes("Open-Meteo"));
+  console.log("Weather label", /Open-Meteo|MET Norway/.test(rec.reply));
   await wait(Math.max(0, 122000 - (Date.now() - start)));
   const { memory } = await api("genie");
   assert.equal(memory.dish_id, order.receipt.items[0].id);

@@ -2,7 +2,69 @@ import { z } from "zod";
 import type { Dish } from "./contracts.ts";
 import { centres } from "./cities.ts";
 const cache = new Map<string, { until: number; weather: Promise<string> }>();
-async function current(city: string) {
+let retryPrimary = 0;
+function label(temperature: number, precipitation: number) {
+  return precipitation > 0
+    ? "rain"
+    : temperature >= 30
+      ? "heat"
+      : temperature.toFixed(1) + "°C";
+}
+async function forecast(city: string, entry: { until: number }) {
+  try {
+    const [lat, lon] = centres[city as keyof typeof centres];
+    const res = await fetch(
+      "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=" +
+        lat +
+        "&lon=" +
+        lon,
+      {
+        headers: {
+          "User-Agent":
+            "TwiggyGenie/1.0 github.com/AmalBajpayee09/twiggy-genie",
+        },
+        redirect: "error",
+        signal: AbortSignal.timeout(12000),
+      },
+    );
+    if (!res.ok) {
+      console.warn("Forecast HTTP", res.status);
+      return "";
+    }
+    const expires = Date.parse(res.headers.get("expires") ?? "");
+    if (Number.isFinite(expires)) entry.until = Math.max(entry.until, expires);
+    const raw = await res.json();
+    const series = z
+      .array(z.object({ time: z.string(), data: z.unknown() }))
+      .parse(raw.properties.timeseries);
+    const now = Date.now();
+    const point = series.find(
+      (x) => Date.parse(x.time) <= now && now - Date.parse(x.time) < 3600000,
+    );
+    if (!point) return "";
+    const data = z
+      .object({
+        instant: z.object({
+          details: z.object({ air_temperature: z.number() }),
+        }),
+        next_1_hours: z.object({
+          details: z.object({ precipitation_amount: z.number() }),
+        }),
+      })
+      .parse(point.data);
+    return (
+      "forecast:" +
+      label(
+        data.instant.details.air_temperature,
+        data.next_1_hours.details.precipitation_amount,
+      )
+    );
+  } catch {
+    return "";
+  }
+}
+async function current(city: string, entry: { until: number }) {
+  if (Date.now() < retryPrimary) return forecast(city, entry);
   try {
     const [lat, lng] = centres[city as keyof typeof centres];
     const res = await fetch(
@@ -11,23 +73,24 @@ async function current(city: string) {
     );
     if (!res.ok) {
       console.warn("Weather HTTP", res.status);
-      return "";
+      if (res.status === 429) {
+        const after = Number(res.headers.get("retry-after"));
+        retryPrimary =
+          Date.now() + Math.max(600, Number.isFinite(after) ? after : 0) * 1000;
+      }
+      return forecast(city, entry);
     }
     const data = z
       .object({ temperature_2m: z.number(), precipitation: z.number() })
       .parse((await res.json()).current);
-    return data.precipitation > 0
-      ? "rain"
-      : data.temperature_2m >= 30
-        ? "heat"
-        : data.temperature_2m.toFixed(1) + "°C";
+    return label(data.temperature_2m, data.precipitation);
   } catch (e) {
     if (process.env.RENDER === "true")
       console.warn(
         "Weather unavailable",
         e instanceof Error ? e.name : "error",
       );
-    return "";
+    return forecast(city, entry);
   }
 }
 // A slow first read should not delay chat or poison the full cache window.
@@ -36,7 +99,8 @@ export function warmWeather(city: string) {
     return Promise.resolve("");
   const hit = cache.get(city);
   if (hit && hit.until > Date.now()) return hit.weather;
-  const entry = { until: Date.now() + 600000, weather: current(city) };
+  const entry = { until: Date.now() + 600000, weather: Promise.resolve("") };
+  entry.weather = current(city, entry);
   cache.set(city, entry);
   void entry.weather.then((value) => {
     if (!value) entry.until = Date.now() + 60000;
@@ -57,6 +121,8 @@ export async function weather(city: string) {
   }
 }
 export function context(s: string, condition: string, now = Date.now()) {
+  const predicted = condition.startsWith("forecast:");
+  condition = condition.replace(/^forecast:/, "");
   const hour = new Date(now + 19800000).getUTCHours();
   const meal =
     s.match(/breakfast|lunch|dinner|late night|snack/)?.[0] ??
@@ -80,7 +146,13 @@ export function context(s: string, condition: string, now = Date.now()) {
   return {
     label:
       meal +
-      (condition ? " · " + condition + " in your city (Open-Meteo)" : ""),
+      (condition
+        ? " · " +
+          condition +
+          (predicted
+            ? " city forecast (MET Norway)"
+            : " in your city (Open-Meteo)")
+        : ""),
     boost(d: Dish) {
       const name = d.name.toLowerCase();
       const seasonal =

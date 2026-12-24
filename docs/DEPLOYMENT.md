@@ -39,6 +39,10 @@ Run the following in PowerShell from a separate machine after installing depende
 $env:APP_URL = Read-Host "Backend HTTPS origin"
 npm run verify
 node scripts/concurrent.mjs
+node scripts/rehearse.mjs
+$env:JUDGE_REPORT = "judge-live.json"
+npm run judge
+Remove-Item Env:JUDGE_REPORT
 node scripts/judging.mjs
 node scripts/recovery.mjs
 npm run browser
@@ -70,3 +74,10 @@ Check the printed reports even on nonzero exit. A quota failure, missing inferen
 | Order events | GET /api/live |
 
 A public URL must be recorded only after testing. Render free services can sleep after 15 idle minutes. Cold starts, monthly quotas, provider throttling and database suspension can affect judging. Confirm access through 31 January 2027. No uptime guarantee or paid resource is assumed. Review [Render limits](https://render.com/docs/free), [Neon limits](https://neon.com/pricing) and [Groq limits](https://console.groq.com/docs/rate-limits) before release.
+
+
+## Release diagnostics
+
+Run the remote commands sequentially when measuring normal latency on the free CPU. The rehearsal places a simulated order with a new profile and waits for delivery. The 100-case suite creates a separate evaluation profile per case. JUDGE_CONCURRENCY accepts 1–4 workers. Use an output path outside the repository when preserving evidence. The live site does not need the test runner or its reports.
+
+City forecasts use fixed city coordinates. Set WEATHER=off to disable both providers. A shared hosting IP can receive HTTP 429. Look for the source in an open-ended suggestion, such as “Recommend something”. A meal-only label means no timely reading was available. Allow a background fetch to finish before trying again. No provider key is required.

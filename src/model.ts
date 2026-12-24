@@ -41,7 +41,7 @@ const deadlines = new WeakMap<Usage, AbortSignal>();
 function turnSignal(usage: Usage, signal: AbortSignal) {
   let deadline = deadlines.get(usage);
   if (!deadline) {
-    deadline = AbortSignal.timeout(34000);
+    deadline = AbortSignal.timeout(52000);
     deadlines.set(usage, deadline);
   }
   return AbortSignal.any([signal, deadline]);
@@ -59,7 +59,7 @@ async function request(body: object, signal: AbortSignal, engine: Engine) {
   if (hosted && !process.env.GROQ_API_KEY) throw Error("MODEL_UNAVAILABLE");
   const deadline = AbortSignal.any([
     signal,
-    AbortSignal.timeout(hasBackup() ? (hosted ? 5000 : 11500) : 15000),
+    AbortSignal.timeout(hasBackup() ? (hosted ? 5000 : 18000) : 15000),
   ]);
   const send = () =>
     fetch(

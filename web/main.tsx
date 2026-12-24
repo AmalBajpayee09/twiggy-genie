@@ -555,6 +555,26 @@ function App() {
                           </div>
                         ) : null}
                         <p>{t.answer || "Thinking…"}</p>
+                        {t.answer?.includes("(MET Norway)") && (
+                          <small>
+                            Hourly forecast summarized from{" "}
+                            <a
+                              href="https://api.met.no/weatherapi/locationforecast/2.0/documentation"
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              MET Norway
+                            </a>{" "}
+                            ·{" "}
+                            <a
+                              href="https://creativecommons.org/licenses/by/4.0/"
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              CC BY 4.0
+                            </a>
+                          </small>
+                        )}
                       </div>
                     </div>
                     {t === turns.at(-1) && t.alternative && (
