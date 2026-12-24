@@ -1,5 +1,5 @@
 # Twiggy Genie
-India AI Open · AI Engineer Build. Search compatible dishes, edit a cart, preview a simulated purchase and track or cancel an order through the same authenticated REST and MCP service. The React client streams Genie replies and simulated order progress. The public demo runs in basic ordering mode without hosted model inference. No real payments or deliveries.
+India AI Open · AI Engineer Build. Search compatible dishes, edit a cart, preview a simulated purchase and track or cancel an order through the same authenticated REST and MCP service. The React client streams Genie replies and simulated order progress. The public demo uses GPT-OSS 20B on Groq and falls back to guided ordering when inference is unavailable. No real payments or deliveries.
 
 ## Live demo
 
@@ -16,6 +16,12 @@ Choose Guest, ask for “spicy dosa under ₹400”, select a dish and review th
 | Tracking events | GET `https://twiggy-genie-fggx.onrender.com/api/live` |
 
 For the hosted example below, set `$root = 'https://twiggy-genie-fggx.onrender.com/api'` and use the public MCP URL with the returned bearer. No dashboard access or shared credentials are needed.
+
+## The first visit
+
+The cloche opens in 3.5 seconds. Skip the introduction with Escape or Skip intro. It plays once per tab and is bypassed for reduced motion and invitation links. Pause the 3D garnish with the control beside the biryani. Scroll past the cuisine rail to jump to search, menus or delivery tracking.
+
+If the menu cannot meet a request, Genie may offer a different dish or a smaller quantity. Select Show alternatives to inspect the options. Adding a suggestion still requires a separate action and a receipt review. If no safe item fits, Genie asks what to change.
 
 ## Run locally
 Use Node 24 and run from the project root. If you received a ZIP with history.bundle, restore history with `git clone history.bundle twiggy-genie` and work in the cloned directory.
@@ -40,7 +46,7 @@ Keep `npm run model` running in a second terminal on the server machine. First u
 
 Try “suggest a spicy dosa for dinner”, “add the first”, “make it two”, then “swap the dosa for something less spicy”. Review the new total and address. Only confirm the current preview if you want a simulated order. Open Orders to follow it or cancel while eligible. The animated route illustrates server status and uses no rider GPS.
 
-Genie uses Qwen for constrained search tool selection and streamed descriptions of verified results. Server rules handle quantities, constraints, edits and checkout. Unavailable inference or GENIE_MODEL=off enables basic ordering with a narrower vocabulary. Check allergy tags and profile settings before confirming. Complex language may need rephrasing.
+Local Genie uses Qwen for constrained search tool selection and streamed descriptions of verified results. Server rules handle quantities, constraints, edits and checkout. Unavailable inference or GENIE_MODEL=off enables basic ordering with a narrower vocabulary. Check allergy tags and profile settings before confirming. Complex language may need rephrasing.
 
 For desktop and mobile browser tests, build first, run `npx playwright install chromium` or set CHROME_BIN to a Chrome executable, then run `npm run browser`. To require real inference during the agent suite, run the model, set TEST_MODEL=1 and run `node --test tests/genie.ts`.
 
@@ -79,7 +85,7 @@ See [all ten tools and consent flow](docs/MCP_TOOLS.md). An explicit request can
 
 ## Verification
 
-On 24 December, 38/38 software tests passed locally. The 27 commerce and agent checks also passed on PostgreSQL. Two runs against the compiled service over loopback HTTP each scored **35/40** on the supplied tasks, with zero detected safety violations. Five requests remain unmet. A separate SDK process invoked all ten MCP tools. Desktop and mobile private browser contexts completed individual and group ordering.
+On 24 December, 40/40 software tests passed locally. The 28 commerce and agent checks also passed on PostgreSQL. Two fast runs against the public Groq deployment each scored **35/40** on the supplied tasks, with zero detected safety violations. Five requests remain unmet. A separate SDK process invoked all ten MCP tools and verified a 19-chunk Groq response. The two fast runs each had 28 cases with model fallback under quota pressure. See the reports for model coverage. Desktop and mobile private browser contexts completed individual and group ordering.
 
 - [Test evidence and known failures](docs/EVALUATION.md)
 - [Architecture](ARCHITECTURE.md), [scope](docs/REQUIREMENTS_MATRIX.md) and [progress](docs/PROGRESS.md)
@@ -87,7 +93,7 @@ On 24 December, 38/38 software tests passed locally. The 27 commerce and agent c
 
 ## Deployment and guest access
 
-The app uses React, Three.js, Express, the TypeScript MCP SDK and PostgreSQL. A single origin serves the frontend at /, readiness at /health, evaluation at /api/eval/token and authenticated tools at /mcp. The [Render blueprint](render.yaml) requires a persistent database and a server-side Groq key. See [deployment and release checks](docs/DEPLOYMENT.md) for environment variables, local Qwen hosting and remote evaluation. The public service uses Neon PostgreSQL in Singapore. The current release has GENIE_MODEL=off.
+The app uses React, Three.js, Express, the TypeScript MCP SDK and PostgreSQL. A single origin serves the frontend at /, readiness at /health, evaluation at /api/eval/token and authenticated tools at /mcp. The [Render blueprint](render.yaml) requires a persistent database and a server-side Groq key. See [deployment and release checks](docs/DEPLOYMENT.md) for environment variables, local Qwen hosting and remote evaluation. The public service uses Neon PostgreSQL in Singapore. The current release has GENIE_MODEL=groq.
 
 Use Guest for an isolated demo without a shared password. For login testing, create a synthetic account through Sign in → New here? Create an account. Use a unique address such as `demo-<random-number>@example.invalid`, a generated passphrase of 12 or more characters and synthetic profile details. Sign out and back in using those same details. Never reuse a personal password. Guest carts and signed-in carts are separate.
 

@@ -4,7 +4,7 @@ The release runs one Node 24 service for UI, REST, SSE and Streamable HTTP MCP. 
 
 ## Live installation
 
-The [public demo](https://twiggy-genie-fggx.onrender.com) runs on a free Singapore Render web service with manual deployments from main and a separate free Neon PostgreSQL project. The initial release uses GENIE_MODEL=off. The hosted verifier must report a missing model in this configuration. For a full release, configure GROQ_API_KEY and GENIE_MODEL=groq together in Render, deploy and repeat the checks. Restrict inference to a free plan. Keep the same DATABASE_URL across releases.
+The [public demo](https://twiggy-genie-fggx.onrender.com) runs on a free Singapore Render web service with manual deployments from main and a separate free Neon PostgreSQL project. The hosted release uses GENIE_MODEL=groq and GROQ_API_KEY in Render. The verifier requires actual streamed model output. Restrict inference to a free plan. Keep the same DATABASE_URL across releases.
 
 ## Render and Neon
 
@@ -23,11 +23,12 @@ $env:APP_URL = Read-Host "Deployed HTTPS origin"
 npm run verify
 npm run browser
 node scripts/tracking.mjs
+$env:EVAL_INTERVAL_MS = '11000'
 $env:EVAL_REPORT = 'intents-report.json'
 npm run evaluate
 $env:EVAL_REPORT = 'intents-repeat.json'
 npm run evaluate
-Remove-Item Env:APP_URL, Env:EVAL_REPORT
+Remove-Item Env:APP_URL, Env:EVAL_REPORT, Env:EVAL_INTERVAL_MS
 ```
 
 The tracking check places one simulated ₹343 order and reconnects after acceptance. Allow about two minutes with default stage times. The MCP verifier checks no-transform and actual chunk delivery because the edge can consume the upstream X-Accel-Buffering header. It also requires model output.

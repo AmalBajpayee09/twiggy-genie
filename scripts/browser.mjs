@@ -20,6 +20,27 @@ const browser = await chromium.launch({
 });
 const failures = [];
 try {
+  for (const action of ["skip", "escape"]) {
+    const intro = await browser.newPage({
+      viewport: { width: 390, height: 844 },
+      reducedMotion: "no-preference",
+    });
+    try {
+      await intro.goto(site, { waitUntil: "domcontentloaded", timeout: 90000 });
+      const skip = intro.getByRole("button", { name: "Skip intro" });
+      await skip.waitFor();
+      const start = Date.now();
+      if (action === "skip") await skip.click({ timeout: 2750 });
+      else await intro.keyboard.press("Escape");
+      await intro
+        .locator(".overture")
+        .waitFor({ state: "detached", timeout: 2000 });
+      assert.ok(Date.now() - start < 3000);
+      console.log("Opening dismissed", action);
+    } finally {
+      await intro.close();
+    }
+  }
   for (const [width, height] of [
     [1366, 850],
     [390, 844],

@@ -13,4 +13,4 @@
 
 ### Release evidence · 24 December IST
 
-M1–M5 have local integration tests, including a separate HTTP MCP client, live model streaming and multi-user consent checks. M6 ran all 40 official cases twice on the loopback service with 35 passes per run. Language, groups, browser speech controls and context have independent tests. The public basic-mode deployment passed all ten external MCP tool calls. Hosted inference, a human walkthrough and independent review are outstanding. See [evaluation](EVALUATION.md), [deployment](DEPLOYMENT.md) and [walkthrough](WALKTHROUGH.md).
+M1–M5 have local integration tests, including a separate HTTP MCP client, live model streaming and multi-user consent checks. M6 ran all 40 official cases twice on the loopback service with 35 passes per run. Language, groups, browser speech controls and context have independent tests. The public Groq deployment passed all ten external MCP tool calls and streamed validated output. Quota limits caused fallback during burst testing. A human walkthrough and independent review are outstanding. See [evaluation](EVALUATION.md), [deployment](DEPLOYMENT.md) and [walkthrough](WALKTHROUGH.md).

@@ -38,3 +38,9 @@ Release code 539e848 adds the production entry point, Render Blueprint, optional
 ### Cinematic release candidate
 
 The first visit per tab plays a 3.5 second opening. Skip, Escape, reduced motion and invitation links avoid waiting. A failed search clears old suggestions and can offer a separate search under the existing price, diet, allergen and timing constraints. Neither a price limit nor the requested quantity is silently raised. The original task remains unmet when only a substitute is possible. Recheck public streaming and both official runs after deployment.
+
+### Hosted model and public checks
+
+- c8753e3 deployed the cinematic UI and unavailable-meal recovery. The first Groq probe failed. a25e4e2 changed to GPT-OSS 20B. 139cf30 added bounded retry and optional evaluation spacing.
+- 40 software tests passed. The 28 commerce and Genie cases passed on disposable PostgreSQL. The live SDK confirmed all ten tools and real streamed model output. A ₹2,058 simulated order required a second confirmation. The tracking test reconnected and saw all five stages. Desktop and mobile passed in private contexts with simulated speech.
+- All five unavailable requests passed separate recovery checks. They still fail exact fulfilment. No shared account credentials, real payments or competition submission.

@@ -32,6 +32,7 @@ body:has(.overture[open]) {
 .opening {
   text-align: center;
   perspective: 900px;
+  animation: closeup 3.5s both;
 }
 .service {
   position: relative;
@@ -196,6 +197,14 @@ body:has(.overture[open]) {
   }
   100% {
     opacity: 0;
+  }
+}
+@keyframes closeup {
+  0%,
+  85% {
+    transform: scale(1);
+  }
+  100% {
     transform: scale(1.13);
   }
 }

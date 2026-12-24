@@ -16,3 +16,5 @@
 The initial public Groq probe returned zero tokens and fell back to rules. Codex switched the Groq adapter from Llama 3.3 70B to GPT-OSS 20B, bounded completion length, disabled reasoning output, required one search call and added redacted status diagnostics. No provider response bodies or credentials are logged.
 
 The GPT-OSS release streamed real responses but concurrent public checks received Groq HTTP 429 errors. Codex added one bounded retry before reading a rejected model response and optional spacing between evaluation cases. The evaluator keeps the original criteria and reports its interval. Checkout is never retried by the model adapter.
+
+A live mobile probe timed the intro at 3.50 seconds and found that applying the exit zoom to the entire dialog moved the skip button. Codex isolated the zoom on the title and illustration and added separate pointer and keyboard dismissal tests. The public SDK check after adding retry handling observed 19 chunks and a streamed Groq response. Tests used synthetic accounts and simulated purchases.
