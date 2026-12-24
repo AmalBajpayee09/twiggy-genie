@@ -25,6 +25,7 @@ import {
 import {
   api,
   readError,
+  waitForKitchen,
   stream,
   trace,
   cuisines,
@@ -75,6 +76,7 @@ function App() {
     [member, setMember] = useState(false);
   const [hosted, setHosted] = useState(false);
   const [busy, setBusy] = useState(false),
+    [warming, setWarming] = useState(false),
     [ready, setReady] = useState(false),
     [error, fail] = useState(""),
     [cart, setCart] = useState<Data<"view_cart">>(),
@@ -123,8 +125,11 @@ function App() {
   }, []);
   useEffect(() => {
     const c = new AbortController();
+    const notice = setTimeout(() => setWarming(true), 2400);
     async function start() {
       try {
+        await waitForKitchen(c.signal);
+        if (c.signal.aborted) return;
         if (!sessionStorage.getItem("token")) {
           const { diet, allergens, city, budget } = initial;
           const r = await api<{ token: string }>("eval/token", {
@@ -136,6 +141,7 @@ function App() {
           sessionStorage.setItem("token", r.token);
         }
         await sync();
+        clearTimeout(notice);
         setReady(true);
         while (!c.signal.aborted) {
           try {
@@ -160,6 +166,7 @@ function App() {
     };
     window.addEventListener("keydown", close);
     return () => {
+      clearTimeout(notice);
       c.abort();
       window.removeEventListener("keydown", close);
     };
@@ -376,6 +383,11 @@ function App() {
           </div>
         </div>
       </header>
+      {warming && !ready && !error && (
+        <div className="toast" role="status">
+          Waking the kitchen. You can type while we connect.
+        </div>
+      )}
       {error && (
         <div role="alert" className="toast">
           {error}{" "}

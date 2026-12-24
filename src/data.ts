@@ -45,6 +45,8 @@ const dish = z.strictObject({
   prep_minutes: positive,
   rating,
 });
+const catalogueDigest =
+  "c05d33d4d9099778d618b759b38c6c995690047e83b50cb12ba56ad35ce5c68f";
 export async function archive() {
   const bytes = process.env.DATASET_ZIP
     ? await readFile(process.env.DATASET_ZIP)
@@ -58,7 +60,7 @@ export async function archive() {
       );
   assert.equal(
     createHash("sha256").update(bytes).digest("hex"),
-    "c05d33d4d9099778d618b759b38c6c995690047e83b50cb12ba56ad35ce5c68f",
+    catalogueDigest,
     "Unexpected v1 archive",
   );
   return bytes;
@@ -123,9 +125,26 @@ export async function catalogue() {
   }
   return { restaurants, dishes, intents };
 }
-export async function seed(db: Database) {
-  const data = await catalogue();
+export async function seed(db: Database, reuse = false) {
   const sql = await readFile("schema.sql", "utf8");
+  const version = createHash("sha256")
+    .update(catalogueDigest)
+    .update(sql)
+    .digest("hex");
+  // Only the production launcher opts in. Explicit seeds always revalidate and upsert.
+  if (reuse) {
+    const [tables] = await db.query(
+      "SELECT to_regclass('catalogue_seed') IS NOT NULL AND to_regclass('restaurants') IS NOT NULL AND to_regclass('dishes') IS NOT NULL AS present",
+    );
+    if (tables.present) {
+      const [row] = await db.query(
+        "SELECT EXISTS(SELECT 1 FROM catalogue_seed WHERE version=$1) AND (SELECT count(*) FROM restaurants)=120 AND (SELECT count(*) FROM dishes)=3000 AS ready",
+        [version],
+      );
+      if (row.ready) return false;
+    }
+  }
+  const data = await catalogue();
   await db.transaction(async (q) => {
     for (const stmt of sql.split(";")) if (stmt.trim()) await q(stmt);
     for (const table of ["restaurants", "dishes"] as const) {
@@ -147,5 +166,10 @@ export async function seed(db: Database) {
         rows.length,
       );
     }
+    await q(
+      "INSERT INTO catalogue_seed (singleton,version) VALUES (true,$1) ON CONFLICT (singleton) DO UPDATE SET version=excluded.version",
+      [version],
+    );
   });
+  return true;
 }

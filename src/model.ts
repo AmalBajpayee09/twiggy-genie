@@ -1,3 +1,4 @@
+import { inferenceQueue } from "./inference.ts";
 import { setTimeout as wait } from "node:timers/promises";
 import { foodWords, normalize } from "./intent.ts";
 import { z } from "zod";
@@ -10,6 +11,16 @@ export type Usage = {
 const selection = z.strictObject({ query: z.string().max(80) });
 type Engine = "local" | "groq" | "smol";
 let cooldown = 0;
+const acquire = inferenceQueue(8);
+const deadlines = new WeakMap<Usage, AbortSignal>();
+function turnSignal(usage: Usage, signal: AbortSignal) {
+  let deadline = deadlines.get(usage);
+  if (!deadline) {
+    deadline = AbortSignal.timeout(34000);
+    deadlines.set(usage, deadline);
+  }
+  return AbortSignal.any([signal, deadline]);
+}
 const hasBackup = () => process.env.SMOL_ENABLED === "1";
 function primary(): Engine {
   if (process.env.GENIE_MODEL === "smol") return "smol";
@@ -106,27 +117,27 @@ function literals(options: string[]) {
 }
 export async function plan(text: string, usage: Usage, signal: AbortSignal) {
   if (process.env.GENIE_MODEL === "off" || signal.aborted) return;
+  signal = turnSignal(usage, signal);
   const first = primary();
   for (const engine of engines(first)) {
+    let release: (() => void) | undefined;
     try {
       if (engine === "smol") {
+        release = await acquire(signal);
         const terms = foodWords(normalize(text)).slice(0, 12);
         // Only a literal menu term from the request or a broad search is permitted.
-        const plans = [...terms, ""].map((query) =>
-          JSON.stringify({ name: "search_restaurants", arguments: { query } }),
-        );
+        const plans = [...terms, ""].map((query) => JSON.stringify(query));
         const res = await request(
           {
             messages: [
               {
                 role: "system",
-                content:
-                  "Select one search term for the meal. Return a JSON search_restaurants call.",
+                content: "Choose one food search term as a JSON string.",
               },
               { role: "user", content: text.slice(0, 128) },
             ],
             grammar: literals(plans),
-            max_tokens: 48,
+            max_tokens: 16,
           },
           signal,
           engine,
@@ -135,7 +146,7 @@ export async function plan(text: string, usage: Usage, signal: AbortSignal) {
         usage.tokens += data.usage?.total_tokens ?? 0;
         const raw = data.choices[0].message.content;
         if (!plans.includes(raw)) throw Error();
-        const args = selection.parse(JSON.parse(raw).arguments);
+        const args = selection.parse({ query: JSON.parse(raw) });
         usage.provider = engine;
         return args;
       }
@@ -181,6 +192,8 @@ export async function plan(text: string, usage: Usage, signal: AbortSignal) {
     } catch {
       if (signal.aborted) break;
       console.warn(engine, "search planning unavailable");
+    } finally {
+      release?.();
     }
   }
   usage.provider = "unavailable";
@@ -219,10 +232,13 @@ export async function narrate(
     (prefixes, a) => prefixes.flatMap((prefix) => a.map((x) => prefix + x)),
     [""],
   );
+  signal = turnSignal(usage, signal);
   let out = "";
   for (const engine of engines(usage.provider)) {
     const hosted = engine === "groq";
+    let release: (() => void) | undefined;
     try {
+      if (engine === "smol") release = await acquire(signal);
       const res = await request(
         {
           messages: [
@@ -288,12 +304,14 @@ export async function narrate(
       usage.provider = engine;
       return;
     } catch {
-      if (signal.aborted) return;
+      if (signal.aborted) break;
       if (allowed.includes(out)) {
         usage.provider = engine;
         return;
       }
       console.warn(engine, "narration incomplete");
+    } finally {
+      release?.();
     }
   }
   usage.provider = "unavailable";

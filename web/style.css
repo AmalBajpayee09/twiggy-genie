@@ -64,11 +64,25 @@ button {
   background: none;
   border: none;
   padding: 0;
-  transition:
-    color 0.2s,
-    background 0.2s,
-    border-color 0.2s,
-    transform 0.2s;
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      color 0.2s,
+      background 0.2s,
+      border-color 0.2s,
+      transform 0.2s;
+  }
+}
+nav button {
+  position: relative;
+  color: var(--muted);
+  height: 100%;
+  font-size: 15px;
+  font-weight: 530;
+}
+summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 13px;
 }
 button:focus-visible,
 input:focus-visible,
@@ -87,15 +101,28 @@ button:disabled {
 button:hover {
   color: var(--accent);
 }
-button svg,
-.link svg {
+svg {
+  stroke-width: 1.8;
+  vertical-align: middle;
+}
+button svg {
   width: 18px;
   height: 18px;
   flex-shrink: 0;
 }
-svg {
-  stroke-width: 1.8;
-  vertical-align: middle;
+h1 svg {
+  margin: -34px 0 0 21px;
+  color: var(--accent);
+  stroke-width: 1.2;
+  transform: rotate(12deg);
+}
+nav button svg {
+  display: none;
+}
+.link svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
 }
 .wrap {
   width: min(1280px, 89%);
@@ -153,6 +180,10 @@ em {
     serif;
   color: var(--accent);
 }
+h1 em {
+  font-weight: 430;
+  letter-spacing: -0.063em;
+}
 .brand em {
   letter-spacing: -1.7px;
 }
@@ -160,16 +191,6 @@ nav {
   gap: 34px;
   margin-left: 5%;
   height: 100%;
-}
-nav button {
-  position: relative;
-  color: var(--muted);
-  height: 100%;
-  font-size: 15px;
-  font-weight: 530;
-}
-nav button svg {
-  display: none;
 }
 nav .selected {
   color: var(--accent);
@@ -192,12 +213,6 @@ nav .selected:after {
 .location {
   gap: 6px;
   margin-right: 6px;
-}
-.location svg:first-child {
-  color: var(--accent);
-}
-.location svg:last-child {
-  width: 14px;
 }
 .icon,
 .signin,
@@ -236,15 +251,6 @@ nav .selected:after {
   min-width: 18px;
   line-height: 18px;
 }
-.icon:hover,
-.signin:hover,
-.chip:hover,
-.chips button:hover,
-.chips [aria-pressed="true"] {
-  border-color: #f9833688;
-  background: #ff8a2415;
-  color: var(--accent);
-}
 .hero {
   min-height: clamp(520px, 43vw, 665px);
   position: relative;
@@ -257,7 +263,9 @@ nav .selected:after {
   position: relative;
   width: 50%;
   z-index: 1;
-  animation: arrive 0.7s ease-out both;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: arrive 0.7s ease-out both;
+  }
 }
 .eyebrow {
   color: var(--accent);
@@ -281,16 +289,6 @@ h1 {
   font-size: clamp(64px, 6.65vw, 103px);
   line-height: 0.99;
   margin: 22px 0;
-}
-h1 em {
-  font-weight: 430;
-  letter-spacing: -0.063em;
-}
-h1 svg {
-  margin: -34px 0 0 21px;
-  color: var(--accent);
-  stroke-width: 1.2;
-  transform: rotate(12deg);
 }
 .intro > p {
   color: #c5bdb4;
@@ -321,7 +319,9 @@ h1 svg {
   mix-blend-mode: screen;
   inset: 0;
   mask-image: radial-gradient(ellipse 53% 53%, black 75%, transparent 100%);
-  animation: appear 1s ease-out;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: appear 1s ease-out;
+  }
 }
 .art canvas {
   inset: 0;
@@ -356,7 +356,9 @@ h1 svg {
   box-shadow:
     0 5px 35px #e96a1011,
     inset 0 1px #ffffff09;
-  transition: box-shadow 0.25s;
+  @media (prefers-reduced-motion: no-preference) {
+    transition: box-shadow 0.25s;
+  }
 }
 .composer:focus-within {
   box-shadow: 0 2px 32px #ef7b2429;
@@ -391,16 +393,14 @@ input::placeholder {
   height: 47px;
   flex-shrink: 0;
 }
+.answer > svg {
+  width: 32px;
+  height: 32px;
+}
 .composer button svg {
   width: 25px;
   height: 25px;
   stroke-width: 2.1;
-}
-.composer button:hover,
-.primary:hover {
-  color: black;
-  filter: brightness(1.1);
-  transform: translateY(-1px);
 }
 .chips {
   gap: 9px;
@@ -422,12 +422,6 @@ input::placeholder {
   height: 16px;
   color: var(--accent);
 }
-.prompts button:nth-child(2) svg {
-  color: #aace8d;
-}
-.prompts button:nth-child(3) svg {
-  color: #c3a7ec;
-}
 .strip {
   position: relative;
   padding: 24px 0 40px;
@@ -441,7 +435,9 @@ h2 {
   overflow: auto;
   gap: 18px;
   scrollbar-width: none;
-  scroll-behavior: smooth;
+  @media (prefers-reduced-motion: no-preference) {
+    scroll-behavior: smooth;
+  }
   scroll-snap-type: x mandatory;
   padding: 22px 0 8px;
 }
@@ -458,7 +454,9 @@ h2 {
   width: 100%;
   height: 100%;
   background: url("/food.webp") center/306% 306%;
-  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+  }
 }
 .tile0 {
   background-position: 0 0;
@@ -483,22 +481,6 @@ h2 {
 }
 .tile7 {
   background-position: 50% 100%;
-}
-.rail button span {
-  position: absolute;
-  inset: 0;
-  padding: 16px;
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: -0.4px;
-  background: linear-gradient(transparent 34%, #09060330 50%, #080604e8 100%);
-}
-.rail button:hover .food,
-.restaurant:hover .food {
-  transform: scale(1.06);
 }
 footer {
   border-top: 1px solid var(--line);
@@ -550,7 +532,9 @@ small {
   max-height: 90dvh;
   overflow: auto;
   padding: 34px;
-  animation: arrive 0.28s ease-out;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: arrive 0.28s ease-out;
+  }
 }
 .exit {
   position: absolute;
@@ -608,11 +592,6 @@ fieldset {
 legend {
   margin-bottom: 8px;
 }
-summary {
-  cursor: pointer;
-  color: var(--muted);
-  font-size: 13px;
-}
 details[open] summary {
   margin-bottom: 10px;
 }
@@ -620,13 +599,6 @@ details[open] summary {
   margin: 20px 0;
   padding-top: 20px;
   border-top: 1px solid var(--line);
-}
-.compact .cart {
-  padding: 0;
-  border: none;
-}
-.compact .cart > .between > svg {
-  display: none;
 }
 .workspace {
   display: grid;
@@ -662,7 +634,9 @@ details[open] summary {
 .turn,
 .tracking,
 .receipt {
-  animation: arrive 0.3s ease-out;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: arrive 0.3s ease-out;
+  }
 }
 .bubble {
   background: #34271f;
@@ -684,10 +658,6 @@ details[open] summary {
 }
 .answer small {
   margin-left: 6px;
-}
-.answer > svg {
-  width: 32px;
-  height: 32px;
 }
 .trace {
   flex-wrap: wrap;
@@ -742,6 +712,9 @@ details[open] summary {
   height: 32px;
   width: 33px;
   color: var(--accent);
+}
+.seat button {
+  flex-shrink: 0;
 }
 .adjust button:nth-child(2) {
   order: 2;
@@ -830,7 +803,9 @@ meter::-webkit-meter-optimum-value {
 .subpage {
   padding: 50px 0;
   min-height: 70vh;
-  animation: arrive 0.3s ease-out;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: arrive 0.3s ease-out;
+  }
 }
 .search {
   max-width: 560px;
@@ -895,6 +870,9 @@ meter::-webkit-meter-optimum-value {
   font-weight: 580;
   line-height: 1.25;
 }
+.restaurant .between {
+  gap: 5px;
+}
 .dishbody > .between:last-child {
   margin-top: auto;
   padding-top: 10px;
@@ -904,13 +882,12 @@ meter::-webkit-meter-optimum-value {
   padding: 7px 11px;
 }
 .restaurant {
-  transition: border 0.25s;
+  @media (prefers-reduced-motion: no-preference) {
+    transition: border 0.25s;
+  }
 }
 .restaurant:hover {
   border-color: var(--accent);
-}
-.restaurant .between {
-  gap: 5px;
 }
 .orders {
   max-width: 780px;
@@ -932,13 +909,17 @@ meter::-webkit-meter-optimum-value {
   border-radius: 50%;
   border: 2px solid currentColor;
   border-top-color: transparent;
-  animation: spin 0.65s linear infinite;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: spin 0.65s linear infinite;
+  }
 }
 .skeleton {
   height: 220px;
   border-radius: 22px;
   background: linear-gradient(115deg, #1c1916, #30291f, #1c1916);
-  animation: appear 1s infinite alternate;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: appear 1s infinite alternate;
+  }
 }
 @keyframes appear {
   from {
@@ -962,6 +943,60 @@ meter::-webkit-meter-optimum-value {
   to {
     transform: rotate(360deg);
   }
+}
+.composer .talk svg,
+.composer .voiceBox svg {
+  width: 18px;
+}
+.location svg:first-child {
+  color: var(--accent);
+}
+.location svg:last-child {
+  width: 14px;
+}
+.prompts button:nth-child(2) svg {
+  color: #aace8d;
+}
+.prompts button:nth-child(3) svg {
+  color: #c3a7ec;
+}
+.icon:hover,
+.signin:hover,
+.chip:hover,
+.chips button:hover,
+.chips [aria-pressed="true"] {
+  border-color: #f9833688;
+  background: #ff8a2415;
+  color: var(--accent);
+}
+.rail button span {
+  position: absolute;
+  inset: 0;
+  padding: 16px;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.4px;
+  background: linear-gradient(transparent 34%, #09060330 50%, #080604e8 100%);
+}
+.restaurant:hover .food,
+.rail button:hover .food {
+  transform: scale(1.06);
+}
+.composer button:hover,
+.primary:hover {
+  color: black;
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+.compact .cart {
+  padding: 0;
+  border: none;
+}
+.compact .cart > .between > svg {
+  display: none;
 }
 @media (max-width: 1080px) {
   .wrap {
@@ -1072,6 +1107,16 @@ meter::-webkit-meter-optimum-value {
     font-size: 20px;
     gap: 4px;
   }
+  h1 svg {
+    position: absolute;
+    width: 27px;
+    margin: -8px 0 0 10px;
+  }
+  nav button svg {
+    display: block;
+    width: 19px;
+    height: 19px;
+  }
   .brand svg {
     width: 29px;
   }
@@ -1082,9 +1127,6 @@ meter::-webkit-meter-optimum-value {
     gap: 2px;
     font-size: 12px;
     margin-right: 2px;
-  }
-  .location svg:first-child {
-    width: 14px;
   }
   .icon,
   .signin {
@@ -1115,11 +1157,6 @@ meter::-webkit-meter-optimum-value {
     flex: 1;
     flex-direction: column;
     gap: 5px;
-  }
-  nav button svg {
-    display: block;
-    width: 19px;
-    height: 19px;
   }
   nav .selected:after {
     top: 0;
@@ -1152,11 +1189,6 @@ meter::-webkit-meter-optimum-value {
   h1 {
     font-size: clamp(43px, 12.1vw, 68px);
     margin: 15px 0 0;
-  }
-  h1 svg {
-    position: absolute;
-    width: 27px;
-    margin: -8px 0 0 10px;
   }
   .art {
     width: min(93vw, 395px);
@@ -1218,6 +1250,9 @@ meter::-webkit-meter-optimum-value {
   }
   .prompts button svg {
     width: 13px;
+  }
+  .location svg:first-child {
+    width: 14px;
   }
   .strip {
     padding-top: 17px;
@@ -1310,8 +1345,8 @@ meter::-webkit-meter-optimum-value {
   .brand {
     font-size: 18px;
   }
-  .location svg:first-child,
-  .prompts button svg {
+  .prompts button svg,
+  .location svg:first-child {
     display: none;
   }
   .prompts button {
@@ -1325,15 +1360,6 @@ meter::-webkit-meter-optimum-value {
   }
   .wrap {
     width: 92%;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *:before,
-  *:after {
-    animation: none !important;
-    transition: none !important;
-    scroll-behavior: auto !important;
   }
 }
 .city {
@@ -1355,10 +1381,6 @@ meter::-webkit-meter-optimum-value {
   padding: 4px;
   gap: 5px;
   font-size: 13px;
-}
-.composer .talk svg,
-.composer .voiceBox svg {
-  width: 18px;
 }
 .voiceBox {
   display: flex;
@@ -1426,9 +1448,6 @@ meter::-webkit-meter-optimum-value {
   border-bottom: 1px solid var(--line);
   line-height: 1.6;
   overflow-wrap: anywhere;
-}
-.seat button {
-  flex-shrink: 0;
 }
 @media (max-width: 920px) {
   nav {

@@ -65,3 +65,6 @@ CREATE TABLE IF NOT EXISTS parties(
  members jsonb NOT NULL, placed uuid REFERENCES orders(id)
 );
 ALTER TABLE previews ADD COLUMN IF NOT EXISTS party uuid REFERENCES parties(id);
+CREATE TABLE IF NOT EXISTS catalogue_seed(
+ singleton boolean PRIMARY KEY CHECK(singleton), version text NOT NULL
+);

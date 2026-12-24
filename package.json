@@ -39,7 +39,7 @@
     "test": "node --test tests/*.ts",
     "build": "tsc && tsc -p web && node scripts/web.mjs",
     "start": "node dist/src/server.js",
-    "check": "prettier --check src tests web scripts && biome lint src tests web scripts && tsc --noEmit && tsc -p web",
+    "check": "prettier --check src tests web scripts && biome lint --error-on-warnings src tests web scripts && tsc --noEmit && tsc -p web",
     "prepare": "git config --local core.hooksPath .githooks || true",
     "model": "node scripts/model.mjs",
     "browser": "node scripts/browser.mjs",

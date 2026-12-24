@@ -35,6 +35,7 @@ export async function start() {
   }
   process.once("exit", stop);
   async function launch() {
+    if (stopping) return;
     const proc = spawn(
       resolve(exe),
       [

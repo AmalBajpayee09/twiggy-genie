@@ -89,6 +89,24 @@ export function createApp(db: Database) {
     res.set("Cache-Control", "no-store");
     next();
   });
+  // The static frontend uses explicit bearer tokens. MCP remains same-origin.
+  app.use(["/health", "/api"], (req, res, next) => {
+    const origin = "https://twiggy-genie-amal09.onrender.com";
+    res.vary("Origin");
+    if (req.get("Origin") === origin) {
+      res.set({
+        "Access-Control-Allow-Origin": origin,
+        "Access-Control-Allow-Headers": "Authorization, Content-Type",
+        "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE",
+        "Access-Control-Max-Age": "600",
+      });
+      if (req.method === "OPTIONS") {
+        res.sendStatus(204);
+        return;
+      }
+    }
+    next();
+  });
   const limit = (n: number) =>
     rateLimit({
       windowMs: 60000,

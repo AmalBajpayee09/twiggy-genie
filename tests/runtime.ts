@@ -187,10 +187,7 @@ test("Groq failure switches to private inference and prevents duplicate prefixes
         choices: [
           {
             message: {
-              content: JSON.stringify({
-                name: "search_restaurants",
-                arguments: { query: "dosa" },
-              }),
+              content: JSON.stringify("dosa"),
             },
           },
         ],

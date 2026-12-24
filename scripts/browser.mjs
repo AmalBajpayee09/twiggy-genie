@@ -20,6 +20,47 @@ const browser = await chromium.launch({
 });
 const failures = [];
 try {
+  // Model a cold host returning a landing page, then HTTP 502. Only
+  // readiness may retry, and the user's draft must survive startup.
+  const cold = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    reducedMotion: "reduce",
+  });
+  try {
+    let health = 0,
+      tokens = 0;
+    await cold.route("**/health", async (route) => {
+      health++;
+      if (health < 3)
+        return route.fulfill({
+          status: health === 1 ? 200 : 502,
+          contentType: "text/html",
+          body: "Waking up",
+          headers: { "access-control-allow-origin": new URL(site).origin },
+        });
+      if (health === 3)
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+      await route.continue();
+    });
+    cold.on("request", (r) => {
+      if (r.method() === "POST" && r.url().endsWith("/api/eval/token"))
+        tokens++;
+    });
+    await cold.goto(site, { waitUntil: "domcontentloaded", timeout: 90000 });
+    const draft = cold.getByLabel("Message Genie");
+    await draft.fill("A spicy dosa");
+    await cold.getByText(/Waking the kitchen/).waitFor();
+    await cold
+      .locator(".prompts button:enabled")
+      .first()
+      .waitFor({ timeout: 105000 });
+    assert.equal(await draft.inputValue(), "A spicy dosa");
+    assert.ok(health >= 3);
+    assert.equal(tokens, 1);
+    console.log("Cold readiness recovered without replay or draft loss");
+  } finally {
+    await cold.close();
+  }
   for (const action of ["skip", "escape"]) {
     const intro = await browser.newPage({
       viewport: { width: 390, height: 844 },
@@ -198,15 +239,18 @@ try {
           0,
         );
       } else {
-        const count = await page.evaluate(async () => {
-          const response = await fetch("/api/genie", {
-            headers: {
-              Authorization: "Bearer " + sessionStorage.getItem("token"),
-            },
-          });
-          if (!response.ok) throw Error("history unavailable");
-          return (await response.json()).orders.length;
-        });
+        const count = await page.evaluate(
+          async (origin) => {
+            const response = await fetch(new URL("/api/genie", origin), {
+              headers: {
+                Authorization: "Bearer " + sessionStorage.getItem("token"),
+              },
+            });
+            if (!response.ok) throw Error("history unavailable");
+            return (await response.json()).orders.length;
+          },
+          process.env.API_ORIGIN ? target(process.env.API_ORIGIN) : site,
+        );
         assert.equal(count, 0);
       }
       await page.locator(".receipt .primary").click();

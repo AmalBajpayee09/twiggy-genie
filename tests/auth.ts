@@ -145,3 +145,29 @@ test("web and MCP quotas are independent and both require normal authorization",
   assert.equal(mcp.headers.get("ratelimit-remaining"), "599");
   assert.notEqual(web.headers.get("ratelimit-remaining"), "599");
 });
+test("startup reuses a matching complete catalogue and repairs missing rows", async () => {
+  assert.equal(await seed(db, true), false);
+  await db.query("delete from dishes where id='D3000'");
+  assert.equal(await seed(db, true), true);
+  assert.equal(await seed(db, true), false);
+  await db.query("update catalogue_seed set version='old'");
+  assert.equal(await seed(db, true), true);
+});
+test("only the static storefront gets API preflight permission, never MCP", async () => {
+  const storefront = "https://twiggy-genie-amal09.onrender.com";
+  for (const [path, origin, allowed] of [
+    ["/api/genie", storefront, true],
+    ["/api/genie", "https://unrelated.example", false],
+    ["/mcp", storefront, false],
+  ] as const) {
+    const r = await fetch(new URL(path, root), {
+      method: "OPTIONS",
+      headers: { Origin: origin, "Access-Control-Request-Method": "POST" },
+    });
+    assert.equal(
+      r.headers.get("access-control-allow-origin"),
+      allowed ? storefront : null,
+    );
+    if (allowed) assert.equal(r.status, 204);
+  }
+});

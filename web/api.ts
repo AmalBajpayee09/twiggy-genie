@@ -70,6 +70,28 @@ export const trace: Record<Tool, string> = {
 };
 export const readError = (e: unknown) =>
   e instanceof Error ? e.message : "Connection lost";
+declare const TWIGGY_API: string;
+
+// Only readiness is retried. A failed write may already have committed.
+export async function waitForKitchen(signal: AbortSignal) {
+  const until = AbortSignal.any([signal, AbortSignal.timeout(95000)]);
+  for (let n = 0; !until.aborted; n++) {
+    try {
+      const r = await fetch(`${TWIGGY_API}/health`, {
+        cache: "no-store",
+        redirect: "error",
+        signal: AbortSignal.any([until, AbortSignal.timeout(15000)]),
+      });
+      if (r.ok && (await r.json()).ok === true) return;
+    } catch {
+      if (until.aborted) break;
+    }
+    await new Promise((resolve) =>
+      setTimeout(resolve, Math.min(5000, 750 * 2 ** n)),
+    );
+  }
+  throw Error("The kitchen is still waking up. Please retry.");
+}
 export async function api<T>(
   path: string,
   body?: object,
@@ -77,7 +99,8 @@ export async function api<T>(
   signal?: AbortSignal,
 ): Promise<T> {
   const token = sessionStorage.getItem("token");
-  const r = await fetch("/api/" + path, {
+  const r = await fetch(`${TWIGGY_API}/api/${path}`, {
+    redirect: "error",
     method,
     signal,
     headers: {
@@ -107,7 +130,8 @@ export async function stream(
   signal: AbortSignal,
   receive: (type: string, value: unknown) => void,
 ) {
-  const r = await fetch("/api/" + path, {
+  const r = await fetch(`${TWIGGY_API}/api/${path}`, {
+    redirect: "error",
     method: body ? "POST" : "GET",
     headers: {
       "Content-Type": "application/json",
