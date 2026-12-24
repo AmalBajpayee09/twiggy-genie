@@ -39,7 +39,12 @@ export const requestSchema = z.strictObject({
 export type ChatRequest = z.infer<typeof requestSchema>;
 export type State = {
   choices?: string[];
-  alternative?: { quantity: number; filters: Filters };
+  alternative?: {
+    quantity: number;
+    filters: Filters;
+    terms?: string[];
+    needsBudget?: boolean;
+  };
   filters?: Filters;
   pending?: string;
   quantity?: number;
@@ -127,9 +132,11 @@ export async function runGenie(
       metrics: { ...usage, calls, ms: Date.now() - started },
     };
   }
-  const alternative = /^show alternatives$/.test(s)
-    ? state.alternative
-    : undefined;
+  const requestAlternatives = /^show alternatives(?: under ₹?(\d{1,7}))?$/.exec(
+    s,
+  );
+  const alternative = requestAlternatives ? state.alternative : undefined;
+  const newLimit = Number(requestAlternatives?.[1]);
   delete state.alternative;
   delete state.pending;
   async function preview(limits: Filters = {}) {
@@ -239,7 +246,20 @@ export async function runGenie(
       return write(
         "I can’t verify that restriction from the menu tags. Which ingredients should I exclude?",
       );
+    if (requestAlternatives && !alternative)
+      return write("Which meal should I find alternatives for?");
     const cart = await tool("view_cart");
+    if (alternative?.needsBudget) {
+      if (!newLimit || newLimit > cart.budget) {
+        state.alternative = alternative;
+        return write(
+          `Please specify a new total within your ₹${cart.budget} cart limit. What budget should I use?`,
+        );
+      }
+      // Only an explicit new ceiling can replace a per-request limit.
+      // The existing cart and profile ceilings still apply.
+      alternative.filters.budget = newLimit;
+    }
     const lines = cart.items;
     const last = lines.at(-1);
     const words = foodWords(s);
@@ -398,14 +418,18 @@ export async function runGenie(
     const extracted = foodWords(normalize(ai?.query ?? "")).filter((w) =>
       s.includes(w),
     );
-    const terms = swap
-      ? foodWords(s.split(/ for | with /)[1] ?? "")
-      : words.length
-        ? words
-        : follow
-          ? (state.words ?? [])
-          : extracted;
-    const query = extracted.find((w) => terms.includes(w)) ?? terms[0];
+    const terms = alternative
+      ? []
+      : swap
+        ? foodWords(s.split(/ for | with /)[1] ?? "")
+        : words.length
+          ? words
+          : follow
+            ? (state.words ?? [])
+            : extracted;
+    const query = alternative
+      ? undefined
+      : (extracted.find((w) => terms.includes(w)) ?? terms[0]);
     const n = qty ?? old?.quantity ?? 1;
     if (n < 1 || n > 20) return write(errors.QUANTITY_LIMIT);
     const remaining =
@@ -440,8 +464,17 @@ export async function runGenie(
             d.rating -
             d.eta_minutes / 150 +
             (d.id === memory.dish_id?.toString() ? 0.3 : 0);
-    options.sort((a, b) =>
-      alternative ? a.price - b.price : score(b) - score(a),
+    // Preserve as many requested food terms as possible, then prefer lower cost.
+    const relevance = (d: Dish, wanted: string[]) =>
+      wanted.filter((term) => d.name.toLowerCase().includes(term)).length;
+    const rank = (wanted: string[]) => (a: Dish, b: Dish) =>
+      relevance(b, wanted) - relevance(a, wanted) ||
+      a.price - b.price ||
+      a.id.localeCompare(b.id);
+    options.sort(
+      alternative
+        ? rank(alternative.terms ?? [])
+        : (a, b) => score(b) - score(a),
     );
     const picks: typeof options = [];
     for (const option of options) {
@@ -475,14 +508,33 @@ export async function runGenie(
         write(
           `No matching ${requested} in ${profile.city} for ${n} within ₹${remaining}${max_eta ? " and " + max_eta + " minutes" : ""}. `,
         );
-        if (!cheapest)
+        if (!cheapest) {
+          if (budget && budget < cart.budget) {
+            state.alternative = {
+              filters: broader,
+              quantity: n,
+              terms,
+              needsBudget: true,
+            };
+            return write(
+              `I found no other options within those limits. To change the dish and budget, type “Show alternatives under” followed by your new total (up to ₹${cart.budget}). What total should I use?`,
+            );
+          }
           return write(
             "I found no other options within those limits either. What would you like to change?",
           );
+        }
         const count = Math.min(n, Math.floor(remaining / cheapest.price));
-        state.alternative = { filters: broader, quantity: count };
+        if (count < n)
+          write(
+            `Even the lowest-priced eligible option costs ₹${cheapest.price * n} for ${n} portions. `,
+          );
+        const best = candidates
+          .filter((d) => d.price * count <= remaining)
+          .sort(rank(terms))[0];
+        state.alternative = { filters: broader, quantity: count, terms };
         write(
-          `A different option is ${count} × ${cheapest.name} for ₹${count * cheapest.price}. Show alternatives for ${count} ${count === 1 ? "portion" : "portions"}?`,
+          `${relevance(best, terms) === terms.length && terms.length ? "A smaller order" : "A different option"} is ${count} × ${best.name} for ₹${count * best.price}. Show alternatives for ${count} ${count === 1 ? "portion" : "portions"}?`,
         );
         send("alternative", count);
         return;

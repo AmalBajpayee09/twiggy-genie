@@ -52,7 +52,7 @@ flowchart LR
   Agent -->|Loopback with caller bearer| Tools[MCP endpoint]
   App -->|Direct cart operations| Policy[Commerce policy]
   Tools --> Policy
-  Agent -->|Search text and menu facts| Model[Local Qwen or configured Groq]
+  Agent -->|Search text and menu facts| Model[Local Qwen or Groq with private SmolLM2 fallback]
   Agent -->|City centre only| Weather[Open-Meteo]
   Policy --> PG[(PostgreSQL)]
   App -->|Account and group transactions| PG
@@ -60,7 +60,7 @@ flowchart LR
   App -->|Chat and order SSE| Browser
 ```
 
-The external and internal MCP routes share the same endpoint. The loopback path uses the actual listening port, independent of the public URL. The model can propose a search, never a checkout. Typed filters and local policy restrict results and the narration validator checks prefixes against verified menu sentences. Unsupported output falls back to basic mode. Optional weather and preference lookups overlap search planning. The ranker takes three distinct dish names in one ordered pass.
+The external and internal MCP routes share the same endpoint. The loopback path uses the actual listening port, independent of the public URL. The model can propose a search, never a checkout. Typed filters and local policy restrict results and the narration validator checks prefixes against verified menu sentences. If Groq fails, a grammar-constrained CPU model can finish a verified response without replaying tools. If neither model completes, guided ordering remains available. Optional weather and preference lookups overlap search planning. The ranker takes three distinct dish names in one ordered pass.
 
 Accounts own sessions, a cart, conversations, previews and orders. Sessions expire and store only bearer digests. Conversations retain up to 30 message pairs and the current pending proof digest. Parties store a host, expiring invitation digest, member quantities and version. Party previews bind the group ID as well as the host. All contributions share one kitchen and use the strictest applicable diet and combined allergens. Individual budgets and aggregate budget are checked before placement.
 

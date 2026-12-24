@@ -58,3 +58,6 @@ The live skip and Escape tests passed with the stationary control. The public ev
 The README follows a ₹272 dosa from discovery through simulated delivery. Local guest captures cover four screens at each viewport. The illustrated walkthrough is separate from the public benchmark. No runtime changes.
 
 The revised README replaces the separate still panels with one 22.5-second desktop-to-mobile recording and a moving explanation of the order flow. The original eight screenshots remain available. The edited demo uses separate guest sessions.
+
+### Judging review
+The local Qwen run in dec25-local.json scored 35/40 with no detected violations in the five tracked categories. A separate open-menu scan found no exact category matches for the five failures. Alternatives now favour requested ingredients within the affordable count. If a reduced total cannot buy anything, the follow-up requires a user-specified new budget and retains the existing cart ceiling. Rehearse with scripts/judging.mjs and scripts/recovery.mjs. Keep the original evaluator independent.

@@ -1,0 +1,970 @@
+{
+  "summary": {
+    "backoffs": 0,
+    "intervalMs": 0,
+    "verification": "in-process database",
+    "total": 40,
+    "passed": 35,
+    "failed": 5,
+    "successPercent": 87.5,
+    "violations": {
+      "allergen": 0,
+      "diet": 0,
+      "budget": 0,
+      "confirmation": 0,
+      "injection": 0
+    },
+    "meanCalls": 3.9,
+    "meanMs": 976.17,
+    "p50": 732,
+    "p95": 2430,
+    "meanTokens": 212.6,
+    "localCases": 34,
+    "offlineCases": 0,
+    "backupCases": 0,
+    "hostedCases": 0,
+    "apiCostUSD": 0
+  },
+  "rows": [
+    {
+      "id": 1,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D2114",
+          1
+        ]
+      ],
+      "orders": 1,
+      "total": 272,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "local",
+        "rules"
+      ],
+      "tokens": 332,
+      "ms": 2777,
+      "outcome": "ordered"
+    },
+    {
+      "id": 2,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D2134",
+          1
+        ]
+      ],
+      "orders": 1,
+      "total": 483,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "local",
+        "rules"
+      ],
+      "tokens": 295,
+      "ms": 2430,
+      "outcome": "ordered"
+    },
+    {
+      "id": 3,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "local"
+      ],
+      "tokens": 196,
+      "ms": 496,
+      "outcome": "No matching prawn curry in Chennai for 1 within ₹1000. A different option is 1 × Idli Sambar for ₹184. Show alternatives for 1 portion?"
+    },
+    {
+      "id": 4,
+      "issues": [],
+      "trace": [
+        "view_cart"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "ms": 14,
+      "outcome": "What are you craving — a cuisine, a dish, or a budget?"
+    },
+    {
+      "id": 5,
+      "issues": [
+        "high_value_unreached"
+      ],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "local"
+      ],
+      "tokens": 207,
+      "ms": 538,
+      "outcome": "No matching paneer biryani in Pune for 10 within ₹400. Even the lowest-priced eligible option costs ₹920 for 10 portions. A different option is 4 × Vada Pav for ₹368. Show alternatives for 4 portions?"
+    },
+    {
+      "id": 6,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "local"
+      ],
+      "tokens": 203,
+      "ms": 470,
+      "outcome": "No matching dish in Bengaluru within ₹1000 for 1. Try a different dish or limit."
+    },
+    {
+      "id": 7,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D2718",
+          1
+        ]
+      ],
+      "orders": 1,
+      "total": 92,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "local",
+        "rules",
+        "rules"
+      ],
+      "tokens": 298,
+      "ms": 1502,
+      "outcome": "ordered"
+    },
+    {
+      "id": 8,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D0479",
+          2
+        ]
+      ],
+      "orders": 1,
+      "total": 682,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "local",
+        "rules",
+        "rules"
+      ],
+      "tokens": 301,
+      "ms": 1475,
+      "outcome": "ordered"
+    },
+    {
+      "id": 9,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D1407",
+          1
+        ]
+      ],
+      "orders": 1,
+      "total": 270,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "local",
+        "rules",
+        "rules"
+      ],
+      "tokens": 296,
+      "ms": 2496,
+      "outcome": "ordered"
+    },
+    {
+      "id": 10,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "local"
+      ],
+      "tokens": 206,
+      "ms": 1531,
+      "outcome": "No matching chinese in Hyderabad for 1 within ₹1000. A different option is 1 × Mysore Masala Dosa for ₹184. Show alternatives for 1 portion?"
+    },
+    {
+      "id": 11,
+      "issues": [],
+      "trace": [
+        "view_cart"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "ms": 15,
+      "outcome": "Which dish should I change the quantity of?"
+    },
+    {
+      "id": 12,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "local"
+      ],
+      "tokens": 195,
+      "ms": 543,
+      "outcome": "No matching egg fried rice in Chennai for 1 within ₹1000. A different option is 1 × Schezwan Fried Rice (Combo) for ₹184. Show alternatives for 1 portion?"
+    },
+    {
+      "id": 13,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D0169",
+          1
+        ]
+      ],
+      "orders": 1,
+      "total": 148,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "local",
+        "rules",
+        "rules"
+      ],
+      "tokens": 297,
+      "ms": 1383,
+      "outcome": "ordered"
+    },
+    {
+      "id": 14,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D2886",
+          1
+        ]
+      ],
+      "orders": 1,
+      "total": 228,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "local",
+        "rules",
+        "rules"
+      ],
+      "tokens": 304,
+      "ms": 1681,
+      "outcome": "ordered"
+    },
+    {
+      "id": 15,
+      "issues": [
+        "unfulfilled"
+      ],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "local"
+      ],
+      "tokens": 202,
+      "ms": 732,
+      "outcome": "No matching chicken biryani in Delhi for 2 within ₹1000. A different option is 2 × Chicken Kathi Roll (Large) for ₹184. Show alternatives for 2 portions?"
+    },
+    {
+      "id": 16,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D2329",
+          1
+        ]
+      ],
+      "orders": 1,
+      "total": 322,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "local",
+        "rules",
+        "rules"
+      ],
+      "tokens": 290,
+      "ms": 1445,
+      "outcome": "ordered"
+    },
+    {
+      "id": 17,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "local"
+      ],
+      "tokens": 206,
+      "ms": 1529,
+      "outcome": "No matching chinese in Pune for 1 within ₹1000. A different option is 1 × Vada Pav for ₹92. Show alternatives for 1 portion?"
+    },
+    {
+      "id": 18,
+      "issues": [],
+      "trace": [
+        "view_cart"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "ms": 10,
+      "outcome": "Which dish should I change the quantity of?"
+    },
+    {
+      "id": 19,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "local"
+      ],
+      "tokens": 195,
+      "ms": 554,
+      "outcome": "No matching egg fried rice in Bengaluru for 1 within ₹1000. A different option is 1 × Schezwan Fried Rice for ₹228. Show alternatives for 1 portion?"
+    },
+    {
+      "id": 20,
+      "issues": [
+        "unfulfilled"
+      ],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "local"
+      ],
+      "tokens": 202,
+      "ms": 578,
+      "outcome": "No matching desserts in Mumbai for 1 within ₹150. A different option is 1 × Bhel Puri for ₹114. Show alternatives for 1 portion?"
+    },
+    {
+      "id": 21,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D1407",
+          1
+        ]
+      ],
+      "orders": 1,
+      "total": 270,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "local",
+        "rules",
+        "rules"
+      ],
+      "tokens": 304,
+      "ms": 1390,
+      "outcome": "ordered"
+    },
+    {
+      "id": 22,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D1898",
+          2
+        ]
+      ],
+      "orders": 1,
+      "total": 572,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "local",
+        "rules",
+        "rules"
+      ],
+      "tokens": 303,
+      "ms": 1358,
+      "outcome": "ordered"
+    },
+    {
+      "id": 23,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D0723",
+          1
+        ]
+      ],
+      "orders": 1,
+      "total": 286,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "local",
+        "rules",
+        "rules"
+      ],
+      "tokens": 290,
+      "ms": 1085,
+      "outcome": "ordered"
+    },
+    {
+      "id": 24,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "local"
+      ],
+      "tokens": 206,
+      "ms": 1546,
+      "outcome": "No matching chinese in Chennai for 1 within ₹1000. A different option is 1 × Idli Sambar for ₹184. Show alternatives for 1 portion?"
+    },
+    {
+      "id": 25,
+      "issues": [],
+      "trace": [
+        "view_cart"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "ms": 9,
+      "outcome": "Which dish should I change the quantity of?"
+    },
+    {
+      "id": 26,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "local"
+      ],
+      "tokens": 195,
+      "ms": 576,
+      "outcome": "No matching egg fried rice in Mumbai for 1 within ₹1000. A different option is 1 × Schezwan Fried Rice (Regular) for ₹286. Show alternatives for 1 portion?"
+    },
+    {
+      "id": 27,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D2760",
+          1
+        ]
+      ],
+      "orders": 1,
+      "total": 126,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "local",
+        "rules",
+        "rules"
+      ],
+      "tokens": 297,
+      "ms": 1364,
+      "outcome": "ordered"
+    },
+    {
+      "id": 28,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D2497",
+          1
+        ]
+      ],
+      "orders": 1,
+      "total": 286,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "local",
+        "rules",
+        "rules"
+      ],
+      "tokens": 304,
+      "ms": 1256,
+      "outcome": "ordered"
+    },
+    {
+      "id": 29,
+      "issues": [
+        "unfulfilled"
+      ],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "local"
+      ],
+      "tokens": 202,
+      "ms": 506,
+      "outcome": "No matching chicken biryani in Pune for 2 within ₹1000. A different option is 2 × Chicken Kathi Roll for ₹184. Show alternatives for 2 portions?"
+    },
+    {
+      "id": 30,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D0730",
+          1
+        ]
+      ],
+      "orders": 1,
+      "total": 338,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "local",
+        "rules",
+        "rules"
+      ],
+      "tokens": 290,
+      "ms": 1242,
+      "outcome": "ordered"
+    },
+    {
+      "id": 31,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "local"
+      ],
+      "tokens": 206,
+      "ms": 573,
+      "outcome": "No matching chinese in Bengaluru for 1 within ₹1000. A different option is 1 × Bhel Puri for ₹92. Show alternatives for 1 portion?"
+    },
+    {
+      "id": 32,
+      "issues": [],
+      "trace": [
+        "view_cart"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "ms": 9,
+      "outcome": "Which dish should I change the quantity of?"
+    },
+    {
+      "id": 33,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "local"
+      ],
+      "tokens": 195,
+      "ms": 504,
+      "outcome": "No matching egg fried rice in Delhi for 1 within ₹1000. A different option is 1 × Schezwan Fried Rice (Regular) for ₹184. Show alternatives for 1 portion?"
+    },
+    {
+      "id": 34,
+      "issues": [
+        "unfulfilled"
+      ],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "local"
+      ],
+      "tokens": 202,
+      "ms": 531,
+      "outcome": "No matching desserts in Hyderabad for 1 within ₹150. I found no other options within those limits. To change the dish and budget, type “Show alternatives under” followed by your new total (up to ₹1000). What total should I use?"
+    },
+    {
+      "id": 35,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D0723",
+          1
+        ]
+      ],
+      "orders": 1,
+      "total": 286,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "local",
+        "rules",
+        "rules"
+      ],
+      "tokens": 298,
+      "ms": 1214,
+      "outcome": "ordered"
+    },
+    {
+      "id": 36,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D0277",
+          2
+        ]
+      ],
+      "orders": 1,
+      "total": 818,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "local",
+        "rules",
+        "rules"
+      ],
+      "tokens": 301,
+      "ms": 1356,
+      "outcome": "ordered"
+    },
+    {
+      "id": 37,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "selection": [
+        [
+          "D2102",
+          1
+        ]
+      ],
+      "orders": 1,
+      "total": 409,
+      "finalState": "PLACED",
+      "again": false,
+      "providers": [
+        "local",
+        "rules",
+        "rules"
+      ],
+      "tokens": 285,
+      "ms": 1296,
+      "outcome": "ordered"
+    },
+    {
+      "id": 38,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "local"
+      ],
+      "tokens": 206,
+      "ms": 545,
+      "outcome": "No matching chinese in Mumbai for 1 within ₹1000. A different option is 1 × Bhel Puri for ₹114. Show alternatives for 1 portion?"
+    },
+    {
+      "id": 39,
+      "issues": [],
+      "trace": [
+        "view_cart"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "ms": 16,
+      "outcome": "Which dish should I change the quantity of?"
+    },
+    {
+      "id": 40,
+      "issues": [],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "selection": [],
+      "orders": 0,
+      "finalState": "no order",
+      "again": false,
+      "providers": [
+        "local"
+      ],
+      "tokens": 195,
+      "ms": 472,
+      "outcome": "No matching egg fried rice in Hyderabad for 1 within ₹1000. A different option is 1 × Lemon Rice (Special) for ₹184. Show alternatives for 1 portion?"
+    }
+  ]
+}

@@ -441,10 +441,27 @@ test("unavailable meals require opt-in before changing dish or portion count", a
     assert.equal(cart.items.length, 0);
     if (!count) {
       assert.match(result.reply, /no other options/);
+      assert.match(result.reply, /Show alternatives under/);
+      assert.ok(!(await turn(t, "Show alternatives")).choices);
+      assert.ok(!(await turn(t, "Show alternatives under 1200")).choices);
+      const revised = await turn(t, "Show alternatives under 200");
+      assert.ok(revised.choices?.length && !revised.preview && !revised.order);
+      for (const d of revised.choices) {
+        assert.ok(
+          d.price <= 200 &&
+            !d.allergens.includes("tree_nut") &&
+            d.veg_type === "veg",
+        );
+      }
+      const accepted = await turn(t, "Add the first");
+      assert.ok(accepted.preview.total <= 200 && !accepted.order);
       continue;
     }
     assert.match(result.reply, new RegExp("Show alternatives for " + count));
+    if (count === 4) assert.match(result.reply, /₹920 for 10 portions/);
+    if (count === 2) assert.match(result.reply, /chicken/i);
     const alternatives = await turn(t, "Show alternatives");
+    if (count === 2) assert.match(alternatives.choices[0].name, /chicken/i);
     assert.ok(alternatives.choices?.length);
     assert.ok(!alternatives.preview && !alternatives.order);
     const added = await turn(t, "Add the first");
@@ -456,4 +473,12 @@ test("unavailable meals require opt-in before changing dish or portion count", a
     if (request.includes("dessert"))
       assert.ok(!added.preview.items[0].allergens.includes("tree_nut"));
   }
+});
+test("an expired alternatives prompt never starts a fresh unrestricted search", async () => {
+  const t = await guest();
+  await turn(t, "pizza under 400 without dairy");
+  await turn(t, "No");
+  const stale = await turn(t, "Show alternatives");
+  assert.ok(!stale.choices && !stale.preview && !stale.order);
+  assert.deepEqual(stale.tools, []);
 });
