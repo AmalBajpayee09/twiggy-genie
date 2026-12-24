@@ -26,3 +26,5 @@ Codex recorded two unpaced public runs and one paced run. It used only synthetic
 Codex verified the deployed backup on a real 429 and ran two 40-case evaluations. The five unmet requests remained in both reports. Separate recovery probes tested consent to alternatives. Human acceptance review remains pending.
 
 25 December IST. Codex wrote the illustrated README and original SVG motion graphics. A local Chromium run captured separate guest orders at desktop and mobile sizes with SmolLM2, weather disabled and accelerated simulated tracking. The screenshots contain no real customer data. The README uses Fraunces and DM Sans lettering from the app. Human review remains pending.
+
+25 December IST. After the owner flagged the static flow, Codex recorded Chromium screencasts on separate desktop and mobile guest sessions using local SmolLM2. The first mobile capture ended on the road. A second capture opened Orders to verify the terminal Delivered state. Codex edited the real UI footage into one silent WebP with captions, tap markers and accelerated simulated tracking. No live benchmark results changed.

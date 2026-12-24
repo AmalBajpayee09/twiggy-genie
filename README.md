@@ -1,56 +1,40 @@
-[![Twiggy Genie — an animated golden cloche opens over a steaming bowl](docs/story/overture.svg)](https://twiggy-genie-fggx.onrender.com)
+[![Twiggy Genie • India AI Open • Conversational ordering](docs/story/titles.svg)](https://twiggy-genie-fggx.onrender.com)
+
+<p align="center"><strong>“Spicy dosa under ₹400.”</strong>　One message in Bengaluru. Three choices. Dinner for ₹272.</p>
+
+<a href="https://twiggy-genie-fggx.onrender.com">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/story/choice1320.jpg">
+    <img width="100%" src="docs/story/dinner.webp" alt="A guest types Spicy dosa under ₹400 on desktop. Genie streams three suggestions. On mobile the guest chooses a Mysore Masala Dosa, confirms ₹272 and follows the simulated order to Delivered.">
+  </picture>
+</a>
 
 <p align="center">
-  <a href="https://twiggy-genie-fggx.onrender.com"><strong>Open the live demo ↗</strong></a>　 · 　<a href="#run-locally">Run locally</a>　 · 　<a href="docs/WALKTHROUGH.md">4-minute walkthrough</a>　 · 　<a href="docs/EVALUATION.md#independent-backup">Test results</a>
+  <a href="https://twiggy-genie-fggx.onrender.com"><strong>Order as a guest ↗</strong></a>　 · 　<a href="docs/story/dinner.webp">Watch the loop</a>　 · 　<a href="#run-locally">Run locally</a>　 · 　<a href="docs/EVALUATION.md#independent-backup">Test results</a>
 </p>
 
-**Twiggy Genie** is a conversational food-ordering app built for India AI Open. Tell it what you want, check the price and follow a simulated delivery. No payment or real delivery takes place.
+**Your turn.** Try “Bhai, kuch spicy ₹250 ke andar.” Genie checks the menu against your preferences and budget. Change your mind before you confirm, or invite friends to share a cart. The free demo may take a minute to wake up. All purchases and deliveries are simulated.
 
-## 01　It’s dinner time in Bengaluru
+<details>
+<summary>Full-size screens and recording notes</summary>
 
-> “Spicy dosa under ₹400”
+| View | Ask | Choose | Confirm | Track |
+|---|---|---|---|---|
+| Desktop | [Home](docs/story/home1320.jpg) | [Results](docs/story/choice1320.jpg) | [Receipt](docs/story/bill1320.jpg) | [Route](docs/story/route1320.jpg) |
+| Mobile | [Home](docs/story/home390.jpg) | [Results](docs/story/choice390.jpg) | [Receipt](docs/story/bill390.jpg) | [Route](docs/story/route390.jpg) |
 
-That’s the whole brief. Genie checks the guest’s vegetarian profile and cart, searches nearby menus and streams back three choices. The first one is a **Mysore Masala Dosa for ₹272** from Sweet Corner 85. Spice level 4 out of 5. Estimated arrival in 18 minutes.
+The 22.5-second edit joins two separate Chromium guest sessions on the local app with SmolLM2. We accelerated the simulator and added captions and tap indicators. The street illustrates order status. There is no rider GPS.
 
-![The desktop demo transitions from the biryani home screen to three dosa options with prices and ETAs](docs/story/desktop.svg)
+</details>
 
-[Home screen](docs/story/home1320.jpg)　·　[Compare all three dishes](docs/story/choice1320.jpg)
+![Genie reads the request, MCP tools check the cart and menu, checkout waits for consent, then five delivery stages stream to the screen.](docs/story/trace.svg)
 
-## 02　One tap short of dinner
+**Why does Genie pause at ₹272?** Adding a dish only creates a preview. The server checks the latest receipt when you say yes. Change the cart and you’ll need to review it again. Orders above ₹2,000 require a second confirmation.
 
-Tap **Add** on the first dosa. The receipt shows one dish, ₹0 in fees and ₹128 left in the budget. This is the moment to change your mind. Try **“make it two”** and the pair would cost ₹544, over the limit you set. Keep one and tap **Yes, place order** to continue.
+[Architecture](ARCHITECTURE.md)　·　[10 MCP tools](docs/MCP_TOOLS.md)　·　[Agent and fallback](docs/GENIE.md)　·　[Walkthrough](docs/WALKTHROUGH.md)　·　[CI](https://github.com/AmalBajpayee09/twiggy-genie/actions)
 
-![Mobile screens showing the dosa suggestion, the ₹272 confirmation and the scooter en route](docs/story/mobile.svg)
-
-**Open a phone screen**　 [Home](docs/story/home390.jpg)　·　[Choose](docs/story/choice390.jpg)　·　[Review](docs/story/bill390.jpg)　·　[Track](docs/story/route390.jpg)
-
-If dinner plans change completely, open **Group**. Up to 12 people can choose from one kitchen. Each person controls their own items and the host approves the final order.
-
-## 03　The kitchen takes over
-
-![An orange delivery scooter crosses the Bengaluru skyline under a golden moon](docs/story/night.svg)
-
-The kitchen accepts the order, starts cooking and sends it out. Switch views or refresh, then open **Orders** in the same session to catch up. The animated street follows server events. The scooter’s position is illustrative.
-
-[Desktop receipt](docs/story/bill1320.jpg)　·　[Desktop tracking](docs/story/route1320.jpg)　·　[How tracking reconnects](docs/GENIE.md)
-
-<sub>Captured in Chromium at 1320 × 848 and 390 × 844 in separate guest sessions with local SmolLM2. The frames and transitions are for this README. Open the individual screenshots for stills.</sub>
-
-## Try the story
-
-[Launch Twiggy Genie](https://twiggy-genie-fggx.onrender.com) as a guest in Bengaluru and send **Spicy dosa under ₹400**. The free host can take a minute to wake up. [Check service health](https://twiggy-genie-fggx.onrender.com/health) if the first load takes longer.
-
-- **Change the brief.** Try “Bhai kuch spicy khana suggest kar 250 ke andar”. You can also dictate in Hindi or English and edit the transcript.
-- **Ask for something unavailable.** Genie can offer alternatives. You decide whether to see them and what to add.
-- **Watch the handoff.** The reply label shows which model finished the turn. If Groq throttles a request, SmolLM2 can stream from the server’s CPU. Guided ordering remains available if both models fail.
-
-## Behind the order
-
-React and Three.js draw the scene. Express streams the conversation and order updates. The agent calls the same ten [MCP tools](docs/MCP_TOOLS.md) that external clients use. The server enforces the saved restrictions, checks the current receipt and requires a second approval above ₹2,000. PostgreSQL keeps the cart and order state.
-
-[Architecture](ARCHITECTURE.md)　·　[Agent design](docs/GENIE.md)　·　[Security](docs/SECURITY.md)　·　[Deployment](docs/DEPLOYMENT.md)　·　[AI usage](docs/AI_USAGE_LOG.md)
-
-### What passed in the public demo?
+<details>
+<summary><strong>Public evaluation · 35/40 on both runs</strong></summary>
 
 On 24 December, two public runs each fulfilled **35 of 40 requests**. The same five requests exceeded the available menu or budget constraints. Separate recovery checks passed for all five. Neither run detected a diet, allergen, budget, confirmation or injection violation.
 
@@ -58,7 +42,13 @@ SmolLM2 handled all 68 cases that needed inference across the two runs. The othe
 
 [Read the failures and timings](docs/EVALUATION.md#independent-backup)　·　[Run 1](docs/smol-run1.json)　·　[Run 2](docs/smol-run2.json)　·　[CI](https://github.com/AmalBajpayee09/twiggy-genie/actions)
 
+</details>
+
 ## Run locally
+
+<details>
+<summary><strong>Node 24 setup and test commands</strong></summary>
+
 Use Node 24 and run from the project root. If you received a ZIP with history.bundle, restore history with `git clone history.bundle twiggy-genie` and work in the cloned directory.
 
 ```sh
@@ -75,6 +65,8 @@ The seed and tests fetch the official ZIP and verify its SHA-256. For offline da
 Local PGlite persists in .local/pg. PORT defaults to 4174. Export DATABASE_URL for external PostgreSQL. Production requires this variable. Environment files are examples only and are never loaded automatically.
 
 Open http://127.0.0.1:4174/ and check the guest profile before ordering. It begins in Bengaluru with vegetarian dishes, no allergens declared and a ₹700 budget. A signed-in account has its own cart. Rerun the seed after upgrading to add the conversations table.
+
+</details>
 
 ## Developer and judging guide
 
@@ -187,4 +179,4 @@ With APP_URL unset, run `npm run model` and then `npm run evaluate` in a second 
 
 </details>
 
-[Requirements matrix](docs/REQUIREMENTS_MATRIX.md)　·　[Build journal](docs/PROGRESS.md)
+[Security](docs/SECURITY.md)　·　[AI usage](docs/AI_USAGE_LOG.md)　·　[Requirements matrix](docs/REQUIREMENTS_MATRIX.md)　·　[Build journal](docs/PROGRESS.md)

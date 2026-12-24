@@ -56,3 +56,5 @@ The live skip and Escape tests passed with the stationary control. The public ev
 
 ### 25 December IST · README
 The README follows a ₹272 dosa from discovery through simulated delivery. Local guest captures cover four screens at each viewport. The illustrated walkthrough is separate from the public benchmark. No runtime changes.
+
+The revised README replaces the separate still panels with one 22.5-second desktop-to-mobile recording and a moving explanation of the order flow. The original eight screenshots remain available. The edited demo uses separate guest sessions.
