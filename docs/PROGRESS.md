@@ -34,3 +34,7 @@ Release code 539e848 adds the production entry point, Render Blueprint, optional
 1. Configure a free-only Groq key and GENIE_MODEL=groq in Render, then redeploy. Confirm provider quotas and rerun all public checks in DEPLOYMENT.md.
 2. Review the five unmet cases, check live weather, test real microphone and speaker, perform independent review and practice the walkthrough.
 3. Confirm eligibility, hosting through 31 January 2027 and submission details with the owner. No automated commits or scheduled background work are configured.
+
+### Cinematic release candidate
+
+The first visit per tab plays a 3.5 second opening. Skip, Escape, reduced motion and invitation links avoid waiting. A failed search clears old suggestions and can offer a separate search under the existing price, diet, allergen and timing constraints. Neither a price limit nor the requested quantity is silently raised. The original task remains unmet when only a substitute is possible. Recheck public streaming and both official runs after deployment.

@@ -1,0 +1,522 @@
+/* The cloche opens as the same amber light rises behind the main scene. */
+.overture {
+  position: fixed;
+  inset: 0;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  overflow: hidden;
+  color: #fff4d8;
+  background: radial-gradient(
+    ellipse 46% 64% at 50% 42%,
+    #602708 0%,
+    #261406 44%,
+    #0c0907 94%
+  );
+}
+.overture[open] {
+  display: grid;
+  place-items: center;
+  animation: iris 3.5s both;
+}
+.overture::backdrop {
+  background: transparent;
+}
+body:has(.overture[open]) {
+  overflow: hidden;
+}
+.opening {
+  text-align: center;
+  perspective: 900px;
+}
+.service {
+  position: relative;
+  width: min(54vw, 264px);
+  aspect-ratio: 1.5;
+  margin: 0 auto 32px;
+  transform-style: preserve-3d;
+  animation: present 1s cubic-bezier(0.18, 0.7, 0.16, 1) both;
+}
+.halo,
+.aura {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid #ffb45940;
+  box-shadow:
+    inset 0 0 45px #ff861413,
+    0 0 60px #f973101a;
+}
+.halo {
+  inset: -35% -9% auto;
+  aspect-ratio: 1;
+  mask-image: linear-gradient(black 45%, transparent 90%);
+  animation: turning 5s linear infinite;
+}
+.halo:before,
+.aura:before {
+  content: "";
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  border: 2px dotted #ffe59245;
+}
+.halo:after,
+.aura:after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  background: #ffe3a0;
+  box-shadow: 0 0 14px 3px #ff8a00;
+  border-radius: 50%;
+}
+.lid,
+.salver,
+.lid i {
+  position: absolute;
+  background: linear-gradient(
+    97deg,
+    #7d3514,
+    #f6ac53 9%,
+    #fff3c4 19%,
+    #d57925 38%,
+    #6a260a 68%,
+    #321004 80%,
+    #f09638 96%,
+    #fff6b9
+  );
+  box-shadow:
+    inset 0 2px 3px #fff1bd,
+    inset 0 -5px 9px #4a1707,
+    0 3px 8px #220b0499;
+}
+.lid {
+  inset: 19% 6% 10%;
+  border-radius: 52% 52% 4% 4% / 98% 98% 5% 5%;
+  transform-origin: 90% 80%;
+  animation: lift 3.5s both;
+}
+.lid:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    #fff5c390,
+    transparent 36%,
+    #44200e75 70%,
+    #271007b8 73%,
+    transparent 85%,
+    #ffb12f7d 93%,
+    #501b05 95%,
+    #ffce74 97%
+  );
+}
+.lid i {
+  width: 14%;
+  height: 19%;
+  left: 43%;
+  top: -17%;
+  border-radius: 50%;
+}
+.salver {
+  inset: 91% 0 2%;
+  border-radius: 0 0 50% 50%/0 0 100% 100%;
+}
+.wish {
+  position: absolute;
+  inset: 8% 0 8%;
+  display: grid;
+  place-items: center;
+  color: #ffe29a;
+  filter: drop-shadow(0 0 18px orange);
+  animation: wish 3.5s both;
+}
+.titlecard {
+  font:
+    460 clamp(42px, 7vw, 88px)/1.1 F,
+    serif;
+  letter-spacing: -0.06em;
+  animation: upstage 0.8s 0.3s both;
+}
+.titlecard em,
+.journey em {
+  color: var(--accent);
+}
+.openingline {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.27em;
+  margin-top: 17px;
+  color: #f8d6aa;
+  animation: upstage 0.75s 0.65s both;
+}
+.meter {
+  height: 2px;
+  background: #ffe6b024;
+  width: 150px;
+  margin: 32px auto;
+}
+.meter:after {
+  content: "";
+  display: block;
+  height: 100%;
+  background: #ffb15d;
+  transform-origin: left;
+  animation: pour 3.1s both;
+}
+.skip {
+  position: absolute;
+  bottom: 6%;
+  right: 6%;
+  color: #f6d5b2;
+  padding: 12px;
+}
+@keyframes pour {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes present {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 40px, -460px) rotateX(42deg);
+  }
+}
+@keyframes iris {
+  0%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.13);
+  }
+}
+@keyframes lift {
+  0%,
+  36% {
+    transform: none;
+  }
+  45% {
+    transform: translateY(-6%) rotate(4deg);
+  }
+  72%,
+  100% {
+    transform: translate3d(16%, -136%, 120px) rotate(23deg);
+    opacity: 0;
+  }
+}
+@keyframes wish {
+  0%,
+  43% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  66%,
+  85% {
+    opacity: 1;
+    transform: scale(1.2) rotate(-9deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(3);
+  }
+}
+@keyframes turning {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes upstage {
+  from {
+    opacity: 0;
+    transform: translateY(22px) rotateX(-12deg);
+  }
+}
+@keyframes focus-in {
+  from {
+    opacity: 0;
+    filter: blur(5px);
+    transform: translateY(15px);
+  }
+}
+@keyframes breathe {
+  50% {
+    opacity: 0.5;
+    transform: scale(1.14);
+  }
+}
+@keyframes vapour {
+  0% {
+    opacity: 0;
+    transform: translateY(24%) rotate(-12deg);
+  }
+  35% {
+    opacity: 0.44;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(30%, -55%, 0) rotate(23deg) scale(1.5);
+  }
+}
+.aura {
+  inset: 5%;
+  mask-image: linear-gradient(#0009, transparent 84%);
+}
+.aura:before {
+  inset: -3%;
+  border: 1px dashed #ffc86844;
+}
+.steam {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.steam i {
+  position: absolute;
+  left: 36%;
+  top: 3%;
+  width: 9%;
+  height: 27%;
+  border-radius: 50%;
+  border-left: 9px solid #ffe0ba99;
+  filter: blur(8px);
+  opacity: 0;
+}
+.steam i:nth-child(2) {
+  left: 52%;
+  top: 5%;
+  --offset: -2s;
+}
+.steam i:nth-child(3) {
+  left: 61%;
+  top: 2%;
+  --offset: -3.6s;
+}
+.journey {
+  padding: 64px 0 80px;
+  text-align: center;
+  position: relative;
+  background: radial-gradient(ellipse at 50% 55%, #e8680e11, transparent 72%);
+}
+.journey .eyebrow {
+  justify-content: center;
+}
+.journey .eyebrow:after {
+  content: "";
+  width: 34px;
+  height: 1px;
+  background: var(--accent);
+}
+.journey h2 {
+  margin: 16px auto 50px;
+  font-size: clamp(36px, 4.5vw, 68px);
+  line-height: 1.07;
+}
+.itinerary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  position: relative;
+}
+.itinerary button {
+  flex-direction: column;
+  position: relative;
+  gap: 12px;
+}
+.itinerary strong {
+  font:
+    490 24px F,
+    serif;
+  letter-spacing: -0.04em;
+}
+.itinerary strong svg {
+  color: var(--accent);
+}
+.itinerary small {
+  font-size: 15px;
+  max-width: 245px;
+}
+.medal {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 72px;
+  height: 72px;
+  color: #ffc17e;
+  margin-bottom: 10px;
+  background: radial-gradient(circle at 30% 12%, #583419, #20130e 70%);
+  border: 1px solid #b5783c;
+  box-shadow:
+    inset 0 1px 3px #ffca8077,
+    0 8px 24px #0007;
+  transition: transform 0.4s;
+}
+.itinerary button:hover .medal {
+  transform: translateY(-6px) rotate(-10deg);
+}
+.road {
+  position: absolute;
+  left: 16.67%;
+  right: 16.67%;
+  top: 35px;
+  border-top: 1px dashed #efa45675;
+}
+.road svg {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  color: #ffaa56;
+}
+@keyframes ride {
+  0% {
+    left: 0;
+  }
+  100% {
+    left: 96%;
+  }
+}
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: perspective(550px) rotateY(-14deg) translateY(18px);
+  }
+}
+@media (max-width: 700px) {
+  .journey {
+    padding: 40px 0;
+  }
+  .journey h2 {
+    margin-bottom: 34px;
+  }
+  .itinerary {
+    grid-template-columns: 1fr;
+    gap: 30px;
+    margin: auto;
+    max-width: 360px;
+  }
+  .itinerary button {
+    display: grid;
+    grid-template-columns: 70px 1fr;
+    text-align: left;
+    gap: 6px 15px;
+  }
+  .medal {
+    grid-row: span 2;
+    margin: 0;
+    width: 62px;
+    height: 62px;
+  }
+  .itinerary strong {
+    font-size: 21px;
+  }
+  .itinerary small {
+    font-size: 14px;
+  }
+  .road {
+    top: 12%;
+    bottom: 12%;
+    left: 31px;
+    right: auto;
+    border-left: 1px dashed #efa45675;
+  }
+  .road svg {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:has(.overture) :is(.hero, .hero *, .strip, .rail button, header) {
+    animation-play-state: paused;
+  }
+  .intro > * {
+    animation: upstage 0.7s both;
+  }
+  .intro h1 {
+    animation-delay: 0.12s;
+  }
+  .intro > p {
+    animation-delay: 0.22s;
+  }
+  .intro .composer {
+    animation-delay: 0.32s;
+  }
+  .intro .prompts {
+    animation-delay: 0.42s;
+  }
+  .playing .aura {
+    animation: turning 42s linear infinite;
+  }
+  .playing .steam i {
+    animation: vapour 4.8s var(--offset, 0s) infinite;
+  }
+  .playing:before {
+    animation: breathe 5s ease-in-out infinite;
+  }
+  .hero:has(.playing) h1 svg,
+  .turn[aria-busy="true"] .answer > svg {
+    animation: breathe 2.6s ease-in-out infinite;
+  }
+  .onscreen .road svg {
+    animation: ride 5s ease-in-out both;
+  }
+  .onscreen .itinerary button,
+  .rail button,
+  .cards .dish,
+  .grid > * {
+    animation: card-in 0.65s both;
+  }
+  :is(.itinerary, .rail, .cards, .grid) > :nth-child(2) {
+    animation-delay: 0.1s;
+  }
+  :is(.itinerary, .rail, .cards, .grid) > :nth-child(3) {
+    animation-delay: 0.2s;
+  }
+  :is(.itinerary, .rail, .grid) > :nth-child(4) {
+    animation-delay: 0.3s;
+  }
+  .rail button:nth-child(n + 5) {
+    animation-delay: 0.4s;
+  }
+  .rail button:hover .food,
+  .dish:hover .food {
+    transform: perspective(500px) scale(1.1) rotateZ(-2deg);
+  }
+  .workspace,
+  .subpage,
+  .turn,
+  .receipt,
+  .tracking,
+  .trace span,
+  .modal,
+  .party {
+    animation: focus-in 0.45s both;
+  }
+}
+
+.orbit {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .rail button,
+  .restaurant {
+    transform-style: preserve-3d;
+    transition:
+      rotate 0.4s,
+      box-shadow 0.4s;
+  }
+  .rail button:hover,
+  .restaurant:hover {
+    rotate: 1 -1 0 9deg;
+    box-shadow: 0 6px 18px #cf63282b;
+  }
+}

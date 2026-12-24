@@ -39,6 +39,7 @@ export const requestSchema = z.strictObject({
 export type ChatRequest = z.infer<typeof requestSchema>;
 export type State = {
   choices?: string[];
+  alternative?: { quantity: number; filters: Filters };
   filters?: Filters;
   pending?: string;
   quantity?: number;
@@ -126,6 +127,10 @@ export async function runGenie(
       metrics: { ...usage, calls, ms: Date.now() - started },
     };
   }
+  const alternative = /^show alternatives$/.test(s)
+    ? state.alternative
+    : undefined;
+  delete state.alternative;
   delete state.pending;
   async function preview(limits: Filters = {}) {
     const { budget, max_eta, allergens, diet } = limits;
@@ -241,12 +246,15 @@ export async function runGenie(
     const target =
       lines.find((d) => words.some((w) => d.name.toLowerCase().includes(w))) ??
       (words.length ? undefined : last);
-    const qty = quantity(s);
+    const qty = alternative?.quantity ?? quantity(s);
     const follow =
       /^(order the |no |without |avoid |and |also |make |keep |instead|under |that |something cheaper|less spicy|change |swap |replace |add (it|that|the|one)|the (first|second|third)|first|second|third|do kar)/.test(
         s,
       );
-    const filters = parse(s, follow || body.pick ? state.filters : {});
+    const filters = parse(
+      s,
+      alternative?.filters ?? (follow || body.pick ? state.filters : {}),
+    );
     const { budget, max_eta, allergens, diet } = filters;
     const restrictions = { budget, max_eta, allergens, diet };
     if (
@@ -355,6 +363,7 @@ export async function runGenie(
     const usual = /\busual|favorite|favourite/.test(s);
     const from = s.match(/\bfrom (.+?)(?:,| under| within|$)/)?.[1];
     if (
+      !alternative &&
       !words.length &&
       !from &&
       !filters.cuisine &&
@@ -431,13 +440,54 @@ export async function runGenie(
             d.rating -
             d.eta_minutes / 150 +
             (d.id === memory.dish_id?.toString() ? 0.3 : 0);
-    options.sort((a, b) => score(b) - score(a));
+    options.sort((a, b) =>
+      alternative ? a.price - b.price : score(b) - score(a),
+    );
     const picks: typeof options = [];
     for (const option of options) {
       if (!picks.some((p) => p.name === option.name)) picks.push(option);
       if (picks.length === 3) break;
     }
     const top = picks[0];
+    if (!top) {
+      // A failed search must invalidate ordinal references to older suggestions.
+      state.choices = [];
+      state.words = [];
+      state.quantity = 1;
+      state.filters = filters;
+      if (
+        !alternative &&
+        !old &&
+        !from &&
+        !usual &&
+        (filters.cuisine || terms.length)
+      ) {
+        const broader = { ...filters };
+        delete broader.cuisine;
+        const candidates = (
+          await tool("search_restaurants", { ...broader, max_price: remaining })
+        ).restaurants
+          .filter((r) => !last || r.id === last.restaurant_id)
+          .flatMap((r) => r.dishes)
+          .sort((a, b) => a.price - b.price);
+        const cheapest = candidates[0];
+        const requested = terms.join(" ") || filters.cuisine;
+        write(
+          `No matching ${requested} in ${profile.city} for ${n} within ₹${remaining}${max_eta ? " and " + max_eta + " minutes" : ""}. `,
+        );
+        if (!cheapest)
+          return write(
+            "I found no other options within those limits either. What would you like to change?",
+          );
+        const count = Math.min(n, Math.floor(remaining / cheapest.price));
+        state.alternative = { filters: broader, quantity: count };
+        write(
+          `A different option is ${count} × ${cheapest.name} for ₹${count * cheapest.price}. Show alternatives for ${count} ${count === 1 ? "portion" : "portions"}?`,
+        );
+        send("alternative", count);
+        return;
+      }
+    }
     if (!top && n > 1 && !old)
       return write(
         `I couldn’t find ${n} matching portions within ₹${remaining} in ${profile.city}. Would you like fewer portions or a different dish?`,
@@ -477,7 +527,9 @@ export async function runGenie(
       return preview();
     }
     send("choices", picks);
-    if (personal) write("For " + ctx.label + " · ");
+    if (alternative)
+      write(`Each option is for ${n} ${n === 1 ? "portion" : "portions"}. `);
+    else if (personal) write("For " + ctx.label + " · ");
     await narrate(top, usage, signal, write);
     if (!usage.streamed)
       write(
@@ -494,6 +546,7 @@ export async function runGenie(
     );
     await act();
   } catch (e) {
+    delete state.alternative;
     delete state.pending;
     write(
       e instanceof Rejected

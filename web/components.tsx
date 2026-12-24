@@ -63,8 +63,16 @@ export function Art() {
     };
   }, [motion]);
   return (
-    <div className="art">
+    <div className={motion ? "art playing" : "art"}>
+      <div className="orbit">
+        <div className="aura" aria-hidden="true" />
+      </div>
       <img src="/hero.webp" alt="Steaming paneer biryani with fresh mint" />
+      <div className="steam" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+      </div>
       <canvas hidden={!motion} ref={ref} />
       <button
         type="button"

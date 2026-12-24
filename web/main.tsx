@@ -52,6 +52,8 @@ import { Account } from "./account.tsx";
 import type { ChatRequest } from "../src/genie.ts";
 import type { Tool } from "../src/contracts.ts";
 import "./style.css";
+import { Overture, Journey } from "./story.tsx";
+import "./cinema.css";
 type Preview = Data<"preview_order"> & { high_value_ack?: string };
 const initial: Profile = {
   name: "Guest",
@@ -217,6 +219,8 @@ function App() {
           };
         if (event === "delta")
           current = { ...current, answer: current.answer + value };
+        if (event === "alternative")
+          current = { ...current, alternative: Number(value) };
         if (event === "choices")
           current = { ...current, items: value as Pick[] };
         if (event === "preview") show(value as Preview);
@@ -299,6 +303,7 @@ function App() {
   ];
   return (
     <>
+      <Overture />
       <header>
         <div className="wrap top">
           <button
@@ -380,7 +385,7 @@ function App() {
           )}
         </div>
       )}
-      <main className="wrap">
+      <main key={page} className="wrap">
         {page === "Genie" && (
           <>
             <section className="hero">
@@ -388,7 +393,7 @@ function App() {
               <div className="intro">
                 <div className="eyebrow">
                   <span className="streak" />
-                  YOUR AI FOOD CONCIERGE
+                  Your AI food concierge
                 </div>
                 <h1>
                   What are you
@@ -399,7 +404,7 @@ function App() {
                 <p>
                   Tell me your mood, budget or cravings. <br />
                   {hosted
-                    ? "Groq processes search messages. Keep details private."
+                    ? "Search powered by Groq. Use demo details only."
                     : "I’ll find the food and handle the rest."}
                 </p>
                 <Composer ask={ask} busy={disabled} />
@@ -484,6 +489,15 @@ function App() {
                 ))}
               </div>
             </section>
+            <Journey
+              act={(i) => {
+                if (i === 0) {
+                  document
+                    .querySelector<HTMLInputElement>(".composer input")
+                    ?.focus();
+                } else route(i === 1 ? "Discover" : "Orders");
+              }}
+            />
           </>
         )}
         {page === "Chat" && (
@@ -510,7 +524,11 @@ function App() {
                   </small>
                 )}
                 {turns.map((t) => (
-                  <div className="turn" key={t.id}>
+                  <div
+                    className="turn"
+                    aria-busy={busy && t === turns.at(-1)}
+                    key={t.id}
+                  >
                     <div className="bubble">{t.question}</div>
                     <div className="answer">
                       <Logo />
@@ -526,6 +544,17 @@ function App() {
                         <p>{t.answer || "Thinking…"}</p>
                       </div>
                     </div>
+                    {t === turns.at(-1) && t.alternative && (
+                      <button
+                        type="button"
+                        className="chip"
+                        disabled={busy}
+                        onClick={() => ask("Show alternatives")}
+                      >
+                        Show alternatives for {t.alternative}{" "}
+                        <ArrowRight size={16} />
+                      </button>
+                    )}
                     {t === turns.at(-1) && t.items && (
                       <div className="cards">
                         {t.items.map((item) => (

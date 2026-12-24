@@ -72,7 +72,18 @@ try {
           }
         };
       });
-      await page.goto(site);
+      await page.goto(site, { waitUntil: "domcontentloaded" });
+      if (width > 500) {
+        await page
+          .getByRole("dialog", { name: "Welcome to Twiggy Genie" })
+          .waitFor();
+        await page
+          .locator(".overture")
+          .waitFor({ state: "detached", timeout: 6500 });
+      } else {
+        await page.locator(".hero").waitFor();
+        assert.equal(await page.locator(".overture").count(), 0);
+      }
       await page.locator(".prompts button:enabled").first().waitFor();
       assert.ok(
         await page.evaluate(
@@ -100,6 +111,7 @@ try {
       await page.locator("body[data-said] .cards").first().waitFor();
       await page.reload();
       await page.locator(".prompts button:enabled").first().waitFor();
+      assert.equal(await page.locator(".overture").count(), 0);
       await click("Sign in");
       await click("New here? Create an account");
       const email = `${randomUUID()}@example.invalid`,

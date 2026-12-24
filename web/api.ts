@@ -28,6 +28,7 @@ export type Turn = {
   question: string;
   answer: string;
   items?: Pick[];
+  alternative?: number;
   trace?: Tool[];
   mode?: string;
 };

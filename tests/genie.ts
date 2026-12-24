@@ -411,3 +411,49 @@ test("dictation never consumes a checkout preview", async () => {
   assert.ok(!heard.tools.includes("place_order"));
   assert.equal((await turn(t, "Yes", { proof })).order.status, "PLACED");
 });
+test("unavailable meals require opt-in before changing dish or portion count", async () => {
+  for (const [city, diet, budget, request, count] of [
+    ["Delhi", "nonveg", 1000, "chicken biryani for two", 2],
+    ["Pune", "nonveg", 1000, "chicken biryani for two", 2],
+    ["Pune", "veg", 400, "order 10 paneer biryanis for the office", 4],
+    ["Mumbai", "veg", 1000, "a dessert under 150", 1],
+    ["Hyderabad", "veg", 1000, "a dessert under 150", 0],
+  ] as const) {
+    const t = (
+      await (
+        await http("", "eval/token", {
+          city,
+          diet,
+          budget,
+          allergens: request.includes("dessert") ? ["tree_nut"] : [],
+        })
+      ).json()
+    ).token;
+    const result = await turn(t, request);
+    assert.match(result.reply, /No matching/);
+    assert.ok(
+      !result.order &&
+        !result.preview &&
+        !result.choices &&
+        !result.tools.includes("add_to_cart"),
+    );
+    const cart = await (await http(t, "commerce/view_cart", {})).json();
+    assert.equal(cart.items.length, 0);
+    if (!count) {
+      assert.match(result.reply, /no other options/);
+      continue;
+    }
+    assert.match(result.reply, new RegExp("Show alternatives for " + count));
+    const alternatives = await turn(t, "Show alternatives");
+    assert.ok(alternatives.choices?.length);
+    assert.ok(!alternatives.preview && !alternatives.order);
+    const added = await turn(t, "Add the first");
+    assert.equal(added.preview.items[0].quantity, count);
+    assert.ok(
+      added.preview.total <= (request.includes("dessert") ? 150 : budget),
+    );
+    assert.ok(!added.order);
+    if (request.includes("dessert"))
+      assert.ok(!added.preview.items[0].allergens.includes("tree_nut"));
+  }
+});

@@ -103,6 +103,33 @@ export function garnish(canvas: HTMLCanvasElement) {
     );
     return g;
   }
+  // Each spice pod is a pair of ridged carpels around an exposed seed.
+  const hull = new T.MeshStandardMaterial({ color: 0xa64b19, roughness: 0.58 });
+  const kernel = new T.MeshStandardMaterial({
+    color: 0x6b2408,
+    roughness: 0.21,
+  });
+  function anise() {
+    const star = new T.Group();
+    const pod = new T.SphereGeometry(1, 12, 8);
+    for (let k = 0; k < 8; k++) {
+      const arm = new T.Group();
+      arm.rotation.z = (k * Math.PI) / 4;
+      for (const sign of [-1, 1]) {
+        const half = new T.Mesh(pod, hull);
+        half.scale.set(0.23, 0.041, 0.068);
+        half.position.set(0.27, sign * 0.055, 0);
+        half.rotation.z = -sign * 0.13;
+        arm.add(half);
+      }
+      const seed = new T.Mesh(pod, kernel);
+      seed.scale.set(0.106, 0.048, 0.056);
+      seed.position.set(0.24, 0, 0.048);
+      arm.add(seed);
+      star.add(arm);
+    }
+    return star;
+  }
   const objects = [
     [-2.13, 1.24, 0.5, 0.62],
     [1.61, 1.79, 0.38, -0.85],
@@ -110,12 +137,14 @@ export function garnish(canvas: HTMLCanvasElement) {
     [-1.89, -1.96, 0.28, -0.5],
     [-2.38, -0.96, 0.62, -1.03],
     [1.98, 0.89, 0.48, 1.05],
+    [-1.24, 1.98, 0.51, 0.62],
+    [1.76, -1.57, 0.42, -0.63],
   ].map(([x, y, size, angle], i) => {
-    const item = i < 4 ? leaf() : chili();
+    const item = i < 4 ? leaf() : i < 6 ? chili() : anise();
     item.scale.setScalar(size);
     item.position.set(x, y, i * 0.07);
     scene.add(item);
-    return { item, y, angle };
+    return { item, x, y, angle };
   });
   const dust = new T.BufferGeometry(),
     vertices = [];
@@ -135,7 +164,8 @@ export function garnish(canvas: HTMLCanvasElement) {
     }),
   );
   scene.add(sparks);
-  let tx = 0,
+  let origin = 0,
+    tx = 0,
     ty = 0,
     frame = 0,
     last = 0;
@@ -156,20 +186,37 @@ export function garnish(canvas: HTMLCanvasElement) {
   window.addEventListener("pointermove", move);
   function draw(now: number) {
     frame = requestAnimationFrame(draw);
-    if (now - last < 32 || canvas.getBoundingClientRect().bottom < 0) return;
+    if (
+      now - last < 32 ||
+      document.querySelector(".overture") ||
+      canvas.getBoundingClientRect().bottom < 0
+    )
+      return;
+    if (!origin) origin = now;
     last = now;
-    const t = now / 1000;
+    const t = (now - origin) / 1000;
+    const enter = Math.exp(-3 * t);
+    const scroll = Math.min(scrollY / innerHeight, 1);
+    camera.position.z = 9 + enter * 2.6 - scroll * 1.1;
     camera.position.x += (tx - camera.position.x) * 0.06;
     camera.position.y += (-ty - camera.position.y) * 0.06;
-    objects.forEach(({ item, y, angle }, i) => {
-      item.position.y = y + 0.09 * Math.sin(t * 0.8 + i * 4);
+    objects.forEach(({ item, x, y, angle }, i) => {
+      const phase = t * 0.72 + i * 2;
+      item.position.x =
+        x * (1 + enter * 0.75) + 0.16 * Math.sin(phase) + tx * (i % 3);
+      item.position.y =
+        y +
+        0.17 * Math.cos(phase) +
+        enter * (i % 2 ? 2 : -2) +
+        scroll * (i % 3) * 0.56;
+      item.position.z = 0.38 * Math.sin(phase * 0.64) + i * 0.055;
       item.rotation.set(
         0.6 * Math.cos(t * 0.64 + i),
         0.8 * Math.sin(t * 0.53 + i),
-        angle + 0.2 * Math.sin(t * 0.58 + i),
+        angle + enter * 3 + scroll * 0.8 + 0.47 * Math.sin(t * 0.58 + i),
       );
     });
-    sparks.rotation.z = t * 0.022;
+    sparks.rotation.z = t * 0.048 + enter * 0.8 + scroll * 0.24;
     renderer.render(scene, camera);
   }
   draw(40);
