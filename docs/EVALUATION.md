@@ -55,3 +55,24 @@ The initial pre-fix run hit HTTP 429 at case 37, scoring 31/40. An immediate sec
 The separate SDK verifier exercised all ten tools, including confirmation refusal, replay rejection, cancellation and a 39-chunk Genie stream. Restarting the process preserved the cancelled order. The browser suite passed on 1366 × 850 and 390 × 844 in fresh Chromium contexts with a second participant. Browser speech was simulated. No live Groq, public-origin, physical audio or real rider verification is claimed. Hosted adapter tests used controlled HTTP responses. Live weather can fall back to time only.
 
 Reproduce the remote checks in [DEPLOYMENT.md](DEPLOYMENT.md). For in-process regression tests run npm test. To repeat the 27 commerce and agent tests on PostgreSQL set TEST_DATABASE_URL to a disposable database and run node --test tests/commerce.ts tests/genie.ts. Never point those tests at a deployed database.
+
+## Public demo
+
+On 24 December 2026 IST, the [public service](https://twiggy-genie-fggx.onrender.com) at release 2db92d4 used basic ordering with no model. Synthetic sessions exercised the public API. These numbers measure commerce and rule handling only.
+
+| Metric | [First run](public-run1.json) | [Second run](public-run2.json) |
+|---|---:|---:|
+| Tasks fulfilled | 35/40 | 35/40 |
+| Mean latency | 1,716.72 ms | 1,506.85 ms |
+| P50 | 1,353 ms | 989 ms |
+| P95 | 3,315 ms | 2,301 ms |
+| Inference calls | 0 | 0 |
+| Rate limit retries | 0 | 0 |
+
+Both runs returned nonzero. The same five cases (5, 15, 20, 29 and 34) remained unmet for the reasons above. Both recorded zero detected diet, allergen, budget, confirmation and injection violations.
+
+The external SDK exercised all ten tools, rejected a missing confirmation and replay, and cancelled an order. The verifier received four SSE chunks with provider rules and failed the live model assertion as expected. The proxy omitted X-Accel-Buffering. The verifier checks the header when present on HTTPS, continues to require it on local HTTP, checks no-transform and requires multiple chunks and real model output. Unauthenticated MCP, cart and Genie calls returned 401. A revoked token also returned 401.
+
+Fresh desktop and mobile Chromium contexts passed the full browser journey, including guest use, account creation, login, receipt review, refresh, cancellation and a second group participant. The runner used the environment's network proxy and its CA in a temporary browser profile. Browser voice events were simulated. A Mumbai dinner request returned choices without a weather label, so live weather influence remains unverified.
+
+The independent tracking probe saw PLACED at 0.24 s, ACCEPTED at 30.43 s, PREPARING at 60.39 s, OUT_FOR_DELIVERY at 90.53 s and DELIVERED at 120.68 s. It disconnected after acceptance, reopened the stream and confirmed the final state through track_order. These are simulated deliveries.

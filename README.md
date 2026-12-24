@@ -1,5 +1,21 @@
 # Twiggy Genie
-India AI Open · AI Engineer Build. Search compatible dishes, edit a cart, preview a simulated purchase and track or cancel an order through the same authenticated REST and MCP service. The React client streams Genie replies and simulated order progress. Public deployment is pending. No real payments or deliveries.
+India AI Open · AI Engineer Build. Search compatible dishes, edit a cart, preview a simulated purchase and track or cancel an order through the same authenticated REST and MCP service. The React client streams Genie replies and simulated order progress. The public demo runs in basic ordering mode without hosted model inference. No real payments or deliveries.
+
+## Live demo
+
+[Open Twiggy Genie](https://twiggy-genie-fggx.onrender.com) · [API health](https://twiggy-genie-fggx.onrender.com/health) · [Live tests](docs/EVALUATION.md#public-demo)
+
+Choose Guest, ask for “spicy dosa under ₹400”, select a dish and review the total before confirming. Refresh and open Orders to resume tracking. The free service can take a minute to wake up.
+
+| Interface | Public URL |
+|---|---|
+| Frontend and backend | https://twiggy-genie-fggx.onrender.com |
+| Evaluation session | POST `https://twiggy-genie-fggx.onrender.com/api/eval/token` |
+| Streamable HTTP MCP | POST `https://twiggy-genie-fggx.onrender.com/mcp` |
+| Chat events | POST `https://twiggy-genie-fggx.onrender.com/api/genie` |
+| Tracking events | GET `https://twiggy-genie-fggx.onrender.com/api/live` |
+
+For the hosted example below, set `$root = 'https://twiggy-genie-fggx.onrender.com/api'` and use the public MCP URL with the returned bearer. No dashboard access or shared credentials are needed.
 
 ## Run locally
 Use Node 24 and run from the project root. If you received a ZIP with history.bundle, restore history with `git clone history.bundle twiggy-genie` and work in the cloned directory.
@@ -71,7 +87,7 @@ On 24 December, 38/38 software tests passed locally. The 27 commerce and agent c
 
 ## Deployment and guest access
 
-The app uses React, Three.js, Express, the TypeScript MCP SDK and PostgreSQL. A single origin serves the frontend at /, readiness at /health, evaluation at /api/eval/token and authenticated tools at /mcp. The [Render blueprint](render.yaml) requires a persistent database and a server-side Groq key. See [deployment and release checks](docs/DEPLOYMENT.md) for environment variables, local Qwen hosting and remote evaluation. No public application URL has been verified.
+The app uses React, Three.js, Express, the TypeScript MCP SDK and PostgreSQL. A single origin serves the frontend at /, readiness at /health, evaluation at /api/eval/token and authenticated tools at /mcp. The [Render blueprint](render.yaml) requires a persistent database and a server-side Groq key. See [deployment and release checks](docs/DEPLOYMENT.md) for environment variables, local Qwen hosting and remote evaluation. The public service uses Neon PostgreSQL in Singapore. The current release has GENIE_MODEL=off.
 
 Use Guest for an isolated demo without a shared password. For login testing, create a synthetic account through Sign in → New here? Create an account. Use a unique address such as `demo-<random-number>@example.invalid`, a generated passphrase of 12 or more characters and synthetic profile details. Sign out and back in using those same details. Never reuse a personal password. Guest carts and signed-in carts are separate.
 

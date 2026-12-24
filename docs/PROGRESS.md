@@ -22,10 +22,15 @@ Release code 539e848 adds the production entry point, Render Blueprint, optional
 
 - Local checks passed for 38 software tests, 27 PostgreSQL tests, the compiled build, dependency audit, local secret scan and both browser sizes. Lint reported 39 nonblocking CSS warnings.
 - A separate SDK process invoked all ten MCP tools on loopback. The service retained order history after restarting. Both 40-case reports are linked from EVALUATION.md.
-- Pending access includes hosting, a persistent production database and hosted inference. No public service URL or submission has been verified.
+
+### Public deployment · 24 December IST
+
+- Deployed 2db92d4 from main to [Render](https://twiggy-genie-fggx.onrender.com) and a dedicated Neon Free PostgreSQL 17 project, both in Singapore. Verified 120 restaurants and 3,000 dishes. Manual deployments only.
+- External MCP 10/10, guest and authenticated browser flows at both sizes, session revocation and group checkout passed. Two live runs each scored 35/40. See [reports](EVALUATION.md#public-demo).
+- Basic mode is active. No hosted model key was provided. The inference check failed. No competition submission or continuous uptime claim.
 
 ### Next session
 
-1. Confirm a free-only hosting workspace and database. Configure DATABASE_URL and GROQ_API_KEY in the hosting secret manager or use a host capable of private local Qwen inference.
-2. Deploy the verified release. Run health, external MCP, fresh private browser and both evaluation passes against the actual HTTPS origin. Inspect logs and compare reports. Recheck live weather and physical voice.
-3. Record verified URLs and deployment limitations. Review remaining cases and practice the walkthrough. Confirm competition requirements and submit only after acceptance checks. No automated commits or scheduled background work are configured.
+1. Configure a free-only Groq key and GENIE_MODEL=groq in Render, then redeploy. Confirm provider quotas and rerun all public checks in DEPLOYMENT.md.
+2. Review the five unmet cases, check live weather, test real microphone and speaker, perform independent review and practice the walkthrough.
+3. Confirm eligibility, hosting through 31 January 2027 and submission details with the owner. No automated commits or scheduled background work are configured.

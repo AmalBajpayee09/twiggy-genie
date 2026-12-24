@@ -74,7 +74,11 @@ try {
     token,
   );
   assert.match(res.headers.get("content-type"), /text\/event-stream/);
-  assert.equal(res.headers.get("x-accel-buffering"), "no");
+  // Reverse proxies may consume X-Accel-Buffering before forwarding SSE.
+  const buffering = res.headers.get("x-accel-buffering");
+  if (buffering !== null || site.startsWith("http:"))
+    assert.equal(buffering, "no");
+  assert.match(res.headers.get("cache-control") ?? "", /\bno-transform\b/i);
   let buf = "",
     chunks = 0;
   const decoder = new TextDecoder();
