@@ -148,7 +148,8 @@ export function createApp(db: Database) {
   let busy = 0;
   app.use("/api/auth", limit(20));
   app.post(["/api/auth/signup", "/api/auth/login"], async (req, res) => {
-    if (busy >= 2) throw new Failure(503, "TRY_AGAIN");
+    if (busy >= (process.env.SMOL_ENABLED === "1" ? 1 : 2))
+      throw new Failure(503, "TRY_AGAIN");
     busy++;
     try {
       if (req.path.endsWith("signup")) {

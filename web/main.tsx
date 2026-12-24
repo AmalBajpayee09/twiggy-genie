@@ -237,6 +237,7 @@ function App() {
             mode: (
               {
                 local: "Local Qwen",
+                smol: "Server · SmolLM2",
                 groq: "Groq · GPT-OSS",
                 unavailable: "Basic mode · model offline",
                 rules: "Guided action",

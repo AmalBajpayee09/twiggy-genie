@@ -143,3 +143,80 @@ test("retry only short Groq throttles before consuming any response", async () =
     globalThis.fetch = original;
   }
 });
+
+test("Groq failure switches to private inference and prevents duplicate prefixes", async () => {
+  const env = process.env,
+    original = globalThis.fetch;
+  process.env = {
+    ...env,
+    GENIE_MODEL: "groq",
+    SMOL_ENABLED: "1",
+    GROQ_API_KEY: "test-only",
+  };
+  const signal = new AbortController().signal;
+  const dish = {
+    name: "Dosa",
+    price: 120,
+    eta_minutes: 10,
+    spice_level: 1,
+  } as Dish;
+  const usage: Usage = { provider: "groq", tokens: 0, streamed: false };
+  const delta = (content: string) =>
+    new Response(
+      "data: " + JSON.stringify({ choices: [{ delta: { content } }] }) + "\n\n",
+    );
+  let attempts = 0;
+  try {
+    globalThis.fetch = async (url, init) => {
+      const payload = JSON.parse(String(init?.body));
+      if (String(url).startsWith("https:")) {
+        attempts++;
+        if (payload.stream) return delta("My pick is ");
+        return new Response(null, {
+          status: 429,
+          headers: { "retry-after": "60" },
+        });
+      }
+      assert.equal(String(url), "http://127.0.0.1:8492/v1/chat/completions");
+      assert.equal(new Headers(init?.headers).has("authorization"), false);
+      if (payload.stream) {
+        assert.ok(!payload.grammar.includes("My pick is"));
+        return delta("Dosa for ₹120. Spice level: 1/5.");
+      }
+      return Response.json({
+        choices: [
+          {
+            message: {
+              content: JSON.stringify({
+                name: "search_restaurants",
+                arguments: { query: "dosa" },
+              }),
+            },
+          },
+        ],
+      });
+    };
+    let text = "";
+    await narrate(dish, usage, signal, (t) => {
+      text += t;
+    });
+    assert.equal(text, "My pick is Dosa for ₹120. Spice level: 1/5.");
+    assert.equal(usage.provider, "smol");
+    for (let i = 0; i < 2; i++) {
+      assert.deepEqual(await plan("dosa", usage, signal), { query: "dosa" });
+      assert.equal(usage.provider, "smol");
+    }
+    assert.equal(attempts, 2);
+    globalThis.fetch = async () =>
+      Response.json({
+        choices: [
+          { message: { content: '{"name":"place_order","arguments":{}}' } },
+        ],
+      });
+    assert.equal(await plan("dosa", usage, signal), undefined);
+    assert.equal(usage.provider, "unavailable");
+  } finally {
+    process.env = env;
+    globalThis.fetch = original;
+  }
+});

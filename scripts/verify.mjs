@@ -90,9 +90,11 @@ try {
   assert.match(buf, /event: tool\ndata: "search_restaurants"/);
   const done = JSON.parse(buf.match(/event: done\ndata: (.*)/)[1]);
   console.log("SSE", chunks, "chunks", done);
+  if (process.env.EXPECT_PROVIDER)
+    assert.equal(done.provider, process.env.EXPECT_PROVIDER);
   assert.ok(chunks > 1, "Response buffered");
   assert.ok(
-    done.streamed && ["local", "groq"].includes(done.provider),
+    done.streamed && ["local", "groq", "smol"].includes(done.provider),
     "Live model unavailable",
   );
 } finally {

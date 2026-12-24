@@ -48,3 +48,8 @@ The first visit per tab plays a 3.5 second opening. Skip, Escape, reduced motion
 ### 24 December IST · live release 7bc1f45
 
 The live skip and Escape tests passed with the stationary control. The public evaluation scored 35/40 on all three runs. The paced run used Groq in 31 cases and fell back in cases 37, 38 and 40. Six clarification cases needed no inference. After the run the MCP checks passed, but provider throttling prevented another model stream. Before judging, check the account's remaining free quota and rerun npm run verify. See EVALUATION.md for the raw results. Review eligibility and the five unmet requests with the owner. Physical speech and independent human review remain outstanding.
+
+### Independent fallback
+
+- The Groq adapter now routes throttled, missing-key, invalid-plan and interrupted requests to a private CPU model. Local PostgreSQL checks passed 28/28. The real backup generated multiple deltas during simulated failures, including continuation after a partial sentence. The original intent criteria are unchanged.
+- Next checks cover the deployed binary, public streaming, browser journeys, quota behaviour, tracking and repeated evaluations. Physical voice and independent review remain outstanding.

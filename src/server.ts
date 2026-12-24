@@ -3,7 +3,11 @@ import { createApp } from "./app.ts";
 const db = await connect();
 await db.query("select id from orders limit 1");
 await db.query("select id from parties limit 1");
-if (process.env.GENIE_MODEL === "groq" && !process.env.GROQ_API_KEY)
+if (
+  process.env.GENIE_MODEL === "groq" &&
+  !process.env.GROQ_API_KEY &&
+  process.env.SMOL_ENABLED !== "1"
+)
   throw Error("Missing GROQ_API_KEY");
 const server = createApp(db).listen(
   Number(process.env.PORT || 4174),

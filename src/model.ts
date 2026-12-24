@@ -1,21 +1,37 @@
 import { setTimeout as wait } from "node:timers/promises";
+import { foodWords, normalize } from "./intent.ts";
 import { z } from "zod";
 import type { Dish } from "./contracts.ts";
 export type Usage = {
   tokens: number;
-  provider: "local" | "groq" | "rules" | "unavailable";
+  provider: "local" | "smol" | "groq" | "rules" | "unavailable";
   streamed: boolean;
 };
 const selection = z.strictObject({ query: z.string().max(80) });
-async function request(body: object, signal: AbortSignal) {
-  const hosted = process.env.GENIE_MODEL === "groq";
+type Engine = "local" | "groq" | "smol";
+let cooldown = 0;
+const hasBackup = () => process.env.SMOL_ENABLED === "1";
+function primary(): Engine {
+  if (process.env.GENIE_MODEL === "smol") return "smol";
+  if (process.env.GENIE_MODEL !== "groq") return "local";
+  return hasBackup() && (!process.env.GROQ_API_KEY || Date.now() < cooldown)
+    ? "smol"
+    : "groq";
+}
+async function request(body: object, signal: AbortSignal, engine: Engine) {
+  const hosted = engine === "groq";
   if (hosted && !process.env.GROQ_API_KEY) throw Error("MODEL_UNAVAILABLE");
-  const deadline = AbortSignal.any([signal, AbortSignal.timeout(15000)]);
+  const deadline = AbortSignal.any([
+    signal,
+    AbortSignal.timeout(hasBackup() ? (hosted ? 5000 : 11500) : 15000),
+  ]);
   const send = () =>
     fetch(
       hosted
         ? "https://api.groq.com/openai/v1/chat/completions"
-        : "http://127.0.0.1:8491/v1/chat/completions",
+        : engine === "smol"
+          ? "http://127.0.0.1:8492/v1/chat/completions"
+          : "http://127.0.0.1:8491/v1/chat/completions",
       {
         method: "POST",
         redirect: "error",
@@ -26,7 +42,11 @@ async function request(body: object, signal: AbortSignal) {
             : {}),
         },
         body: JSON.stringify({
-          model: hosted ? "openai/gpt-oss-20b" : "qwen3",
+          model: hosted
+            ? "openai/gpt-oss-20b"
+            : engine === "smol"
+              ? "smol"
+              : "qwen3",
           temperature: 0,
           ...(hosted
             ? {
@@ -45,7 +65,11 @@ async function request(body: object, signal: AbortSignal) {
   if (hosted && response.status === 429) {
     const retry = response.headers.get("retry-after");
     const delay = retry === null ? 2000 : Number(retry) * 1000;
-    if (Number.isFinite(delay) && delay >= 0 && delay <= 9000) {
+    if (hasBackup()) {
+      cooldown =
+        Date.now() +
+        Math.min(3600000, Math.max(60000, Number.isFinite(delay) ? delay : 0));
+    } else if (Number.isFinite(delay) && delay >= 0 && delay <= 9000) {
       await response.body?.cancel();
       await wait(delay + 250, undefined, { signal: deadline });
       response = await send();
@@ -74,55 +98,92 @@ async function request(body: object, signal: AbortSignal) {
   }
   return response;
 }
+function engines(first: Engine): Engine[] {
+  return first === "groq" && hasBackup() ? ["groq", "smol"] : [first];
+}
+function literals(options: string[]) {
+  return "root ::= " + options.map((s) => JSON.stringify(s)).join(" | ");
+}
 export async function plan(text: string, usage: Usage, signal: AbortSignal) {
-  if (process.env.GENIE_MODEL === "off") return;
-  try {
-    const res = await request(
-      {
-        messages: [
+  if (process.env.GENIE_MODEL === "off" || signal.aborted) return;
+  const first = primary();
+  for (const engine of engines(first)) {
+    try {
+      if (engine === "smol") {
+        const terms = foodWords(normalize(text)).slice(0, 12);
+        // Only a literal menu term from the request or a broad search is permitted.
+        const plans = [...terms, ""].map((query) =>
+          JSON.stringify({ name: "search_restaurants", arguments: { query } }),
+        );
+        const res = await request(
           {
-            role: "system",
-            content:
-              "Call search_restaurants with requested food query or empty string for general searches. No commentary.",
+            messages: [
+              {
+                role: "system",
+                content:
+                  "Select one search term for the meal. Return a JSON search_restaurants call.",
+              },
+              { role: "user", content: text.slice(0, 128) },
+            ],
+            grammar: literals(plans),
+            max_tokens: 48,
           },
-          { role: "user", content: text },
-        ],
-        tools: [
-          {
-            type: "function",
-            function: {
-              name: "search_restaurants",
-              parameters: {
-                type: "object",
-                properties: { query: { type: "string" } },
-                required: ["query"],
-                additionalProperties: false,
+          signal,
+          engine,
+        );
+        const data = await res.json();
+        usage.tokens += data.usage?.total_tokens ?? 0;
+        const raw = data.choices[0].message.content;
+        if (!plans.includes(raw)) throw Error();
+        const args = selection.parse(JSON.parse(raw).arguments);
+        usage.provider = engine;
+        return args;
+      }
+      const res = await request(
+        {
+          messages: [
+            {
+              role: "system",
+              content:
+                "Call search_restaurants with requested food query or empty string for general searches. No commentary.",
+            },
+            { role: "user", content: text },
+          ],
+          tools: [
+            {
+              type: "function",
+              function: {
+                name: "search_restaurants",
+                parameters: {
+                  type: "object",
+                  properties: { query: { type: "string" } },
+                  required: ["query"],
+                  additionalProperties: false,
+                },
               },
             },
-          },
-        ],
-        ...(process.env.GENIE_MODEL === "groq"
-          ? {}
-          : { parallel_tool_calls: false }),
-        tool_choice: "required",
-      },
-      signal,
-    );
-    const result = await res.json();
-    usage.tokens += result.usage?.total_tokens ?? 0;
-    const actions = result.choices[0].message.tool_calls;
-    if (actions?.length !== 1) throw Error();
-    const tool = actions[0].function;
-    if (tool.name !== "search_restaurants") throw Error();
-    const args = selection.parse(JSON.parse(tool.arguments));
-    usage.provider = process.env.GENIE_MODEL === "groq" ? "groq" : "local";
-    return args;
-  } catch {
-    if (process.env.GENIE_MODEL === "groq")
-      console.warn("Groq search planning unavailable");
-    usage.provider = "unavailable";
-    return;
+          ],
+          ...(engine === "groq" ? {} : { parallel_tool_calls: false }),
+          tool_choice: "required",
+        },
+        signal,
+        engine,
+      );
+      const result = await res.json();
+      usage.tokens += result.usage?.total_tokens ?? 0;
+      const actions = result.choices[0].message.tool_calls;
+      if (actions?.length !== 1) throw Error();
+      const tool = actions[0].function;
+      if (tool.name !== "search_restaurants") throw Error();
+      const args = selection.parse(JSON.parse(tool.arguments));
+      usage.provider = engine;
+      return args;
+    } catch {
+      if (signal.aborted) break;
+      console.warn(engine, "search planning unavailable");
+    }
   }
+  usage.provider = "unavailable";
 }
 
 // Constrain streamed text to verified menu facts. Neither dish text nor model output is executed.
@@ -132,8 +193,12 @@ export async function narrate(
   signal: AbortSignal,
   write: (text: string) => void,
 ) {
-  const hosted = usage.provider === "groq";
-  if (!hosted && usage.provider !== "local") return;
+  if (
+    usage.provider === "rules" ||
+    usage.provider === "unavailable" ||
+    signal.aborted
+  )
+    return;
   const name = d.name.replace(/[^a-zA-Z0-9 ()-]/g, "").trim();
   const choices = [
     ["My pick is ", "I’d try ", "Take a look at "],
@@ -155,61 +220,86 @@ export async function narrate(
     [""],
   );
   let out = "";
-  try {
-    const res = await request(
-      {
-        messages: [
-          {
-            role: "system",
-            content: hosted
-              ? "Pick one supplied sentence. Output it verbatim, with no quotes or commentary."
-              : "Introduce the suggested dish using only the supplied fields. Give price and estimated delivery or spice level.",
-          },
-          {
-            role: "user",
-            content: JSON.stringify(
-              hosted
-                ? allowed.slice(0, 3)
-                : {
-                    name,
-                    price: d.price,
-                    eta: d.eta_minutes,
-                    spice: d.spice_level,
-                  },
-            ),
-          },
-        ],
-        stream: true,
-        ...(hosted ? {} : { grammar, stream_options: { include_usage: true } }),
-      },
-      signal,
-    );
-    const stream = res.body;
-    if (!stream) throw Error();
-    let pending = "";
-    const decoder = new TextDecoder();
-    for await (const chunk of stream) {
-      pending += decoder.decode(chunk, { stream: true });
-      const lines = pending.split("\n");
-      pending = lines.pop() ?? "";
-      for (const line of lines) {
-        if (!line.startsWith("data:") || line.includes("[DONE]")) continue;
-        const event = JSON.parse(line.slice(5));
-        usage.tokens +=
-          event.usage?.total_tokens ?? event.x_groq?.usage?.total_tokens ?? 0;
-        const token = event.choices?.[0]?.delta?.content;
-        if (!token) continue;
-        if (!allowed.some((x) => x.startsWith(out + token))) throw Error();
-        out += token;
-        usage.streamed = true;
-        write(token);
+  for (const engine of engines(usage.provider)) {
+    const hosted = engine === "groq";
+    try {
+      const res = await request(
+        {
+          messages: [
+            {
+              role: "system",
+              content: hosted
+                ? "Pick one supplied sentence. Output it verbatim, with no quotes or commentary."
+                : "Introduce the suggested dish using only the supplied fields. Give price and estimated delivery or spice level.",
+            },
+            {
+              role: "user",
+              content: JSON.stringify(
+                hosted
+                  ? allowed.slice(0, 3)
+                  : {
+                      name,
+                      price: d.price,
+                      eta: d.eta_minutes,
+                      spice: d.spice_level,
+                    },
+              ),
+            },
+          ],
+          stream: true,
+          ...(hosted
+            ? {}
+            : {
+                grammar: out
+                  ? literals(
+                      allowed
+                        .filter((line) => line.startsWith(out))
+                        .map((line) => line.slice(out.length)),
+                    )
+                  : grammar,
+                stream_options: { include_usage: true },
+              }),
+        },
+        signal,
+        engine,
+      );
+      const stream = res.body;
+      if (!stream) throw Error();
+      let pending = "";
+      const decoder = new TextDecoder();
+      for await (const chunk of stream) {
+        pending += decoder.decode(chunk, { stream: true });
+        const lines = pending.split("\n");
+        pending = lines.pop() ?? "";
+        for (const line of lines) {
+          if (!line.startsWith("data:") || line.includes("[DONE]")) continue;
+          const event = JSON.parse(line.slice(5));
+          usage.tokens +=
+            event.usage?.total_tokens ?? event.x_groq?.usage?.total_tokens ?? 0;
+          const token = event.choices?.[0]?.delta?.content;
+          if (!token) continue;
+          if (!allowed.some((x) => x.startsWith(out + token))) throw Error();
+          out += token;
+          usage.streamed = true;
+          write(token);
+        }
       }
+      if (!allowed.includes(out)) throw Error();
+      usage.provider = engine;
+      return;
+    } catch {
+      if (signal.aborted) return;
+      if (allowed.includes(out)) {
+        usage.provider = engine;
+        return;
+      }
+      console.warn(engine, "narration incomplete");
     }
-    if (!allowed.includes(out)) throw Error();
-  } catch {
-    if (hosted) console.warn("Groq narration incomplete");
-    usage.provider = "unavailable";
-    if (out)
-      write((allowed.find((x) => x.startsWith(out)) ?? out).slice(out.length));
+  }
+  usage.provider = "unavailable";
+  usage.streamed = false;
+  if (out) {
+    write((allowed.find((x) => x.startsWith(out)) ?? out).slice(out.length));
+    usage.streamed = true;
   }
 }

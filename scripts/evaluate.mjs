@@ -298,10 +298,13 @@ try {
     localCases: rows.filter((r) => r.providers.includes("local")).length,
     offlineCases: rows.filter((r) => r.providers.includes("unavailable"))
       .length,
+    backupCases: rows.filter((r) => r.providers.includes("smol")).length,
     hostedCases: rows.filter((r) => r.providers.includes("groq")).length,
     apiCostUSD: rows.some(
       (r) =>
-        r.providers.includes("groq") || r.providers.includes("unavailable"),
+        r.providers.includes("groq") ||
+        r.providers.includes("smol") ||
+        r.providers.includes("unavailable"),
     )
       ? null
       : 0,
@@ -314,7 +317,7 @@ try {
   if (
     passed !== rows.length ||
     summary.offlineCases ||
-    !(summary.localCases + summary.hostedCases)
+    !(summary.localCases + summary.hostedCases + summary.backupCases)
   )
     process.exitCode = 1;
 } finally {
