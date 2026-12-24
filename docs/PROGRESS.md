@@ -53,3 +53,6 @@ The live skip and Escape tests passed with the stationary control. The public ev
 
 - The Groq adapter now routes throttled, missing-key, invalid-plan and interrupted requests to a private CPU model. Local PostgreSQL checks passed 28/28. The real backup generated multiple deltas during simulated failures, including continuation after a partial sentence. The original intent criteria are unchanged.
 - Deployed f1709ad and observed a real Groq throttle complete on SmolLM2. Browser, SDK, recovery and tracking checks passed. Both public runs scored 35/40 with 34 backup cases each. See EVALUATION.md for the five remaining menu constraints and CPU latency. Physical voice and independent review remain outstanding.
+
+### 25 December IST · README
+The README follows a ₹272 dosa from discovery through simulated delivery. Local guest captures cover four screens at each viewport. The illustrated walkthrough is separate from the public benchmark. No runtime changes.

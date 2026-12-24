@@ -24,3 +24,5 @@ Codex recorded two unpaced public runs and one paced run. It used only synthetic
 24 December IST, independent inference backup. Codex tested the pinned SmolLM2 135M quantization on CPU. The unmodified small model did not reliably produce native tool calls. Its adapter therefore uses a constrained search plan and the same validated MCP commerce path. Codex generated the supervision and failover code and separately injected upstream errors while the backup produced real tokens. No new paid service or external provider credential was used.
 
 Codex verified the deployed backup on a real 429 and ran two 40-case evaluations. The five unmet requests remained in both reports. Separate recovery probes tested consent to alternatives. Human acceptance review remains pending.
+
+25 December IST. Codex wrote the illustrated README and original SVG motion graphics. A local Chromium run captured separate guest orders at desktop and mobile sizes with SmolLM2, weather disabled and accelerated simulated tracking. The screenshots contain no real customer data. The README uses Fraunces and DM Sans lettering from the app. Human review remains pending.
