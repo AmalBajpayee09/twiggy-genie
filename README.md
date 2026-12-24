@@ -34,7 +34,9 @@ The 22.5-second edit joins two separate Chromium guest sessions on the local app
 [Architecture](ARCHITECTURE.md)　·　[10 MCP tools](docs/MCP_TOOLS.md)　·　[Agent and fallback](docs/GENIE.md)　·　[Walkthrough](docs/WALKTHROUGH.md)　·　[CI](https://github.com/AmalBajpayee09/twiggy-genie/actions)
 
 <details>
-<summary><strong>Public evaluation · 35/40 on both runs</strong></summary>
+<summary><strong>Evaluation · 35/40 exact requests · 5 separate recovery checks</strong></summary>
+
+**25 December.** The [local Qwen run](docs/dec25-local.json) fulfilled 35/40 tasks, averaging 3.9 tool calls, 976.17 ms and 212.6 reported tokens per case with $0 provider API cost. No detected diet, allergen, budget, confirmation or injection violations. All five public recovery checks reached safe previews after the user changed the request. [See the menu evidence and service limits](docs/EVALUATION.md#why-the-five-requests-stay-open) and [rehearse the judging checks](docs/REQUIREMENTS_MATRIX.md#reproduce).
 
 On 24 December, two public runs each fulfilled **35 of 40 requests**. The same five requests exceeded the available menu or budget constraints. Separate recovery checks passed for all five. Neither run detected a diet, allergen, budget, confirmation or injection violation.
 

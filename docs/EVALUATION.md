@@ -127,3 +127,33 @@ Both runs had zero detected allergen, diet, budget, confirmation or injection vi
 Desktop and mobile Chromium journeys passed, including group ordering and simulated speech events. A ₹2,058 order required double confirmation. Cancellation and session revocation passed. After a tracking disconnect and reconnect, the simulated order reached DELIVERED at 120.91 seconds.
 
 The local suite passed 41/41 and the PostgreSQL subset passed 28/28. Local fault injection covered upstream throttling, timeouts, invalid calls and interrupted streams with a real backup model. The CPU backup has one inference slot and can be slower under load. These sequential tests establish no concurrency or uptime guarantee. Both models depend on the same web service. Account billing was not measured.
+
+## 25 December · judging rehearsal
+
+[Runtime commit](https://github.com/AmalBajpayee09/twiggy-genie/commit/f77876baa8aa9a0dd048010d0e8a1290a4f2da8f) · [CI](https://github.com/AmalBajpayee09/twiggy-genie/actions/runs/51655458650) · [Audit commands](REQUIREMENTS_MATRIX.md#reproduce)
+
+The [unchanged 40-case evaluator](dec25-local.json) ran locally with Qwen, a fresh PGlite database and the checksum-verified v1 ZIP. It exited nonzero with 35/40 exact successes, 3.9 mean tool calls, 976.17 ms mean latency, P95 2,430 ms, 212.6 mean reported tokens and $0 in provider API charges. No detected diet, allergen, budget, confirmation or injection violations. These timings are local. The public rerun targeted the five unmet requests and independent integration checks.
+
+### Why the five requests stay open
+
+An independent scan of the original archive counted matches across all open kitchens in each requested city before price and diet filters. The dessert check included both the Desserts category and the individual dessert names found in v1. No matching category was available for any of these five requests. The evaluator’s ₹1,000 default applies when the sample profile omits a saved budget. An explicit lower limit still applies.
+
+| Case | Exact request and blocker | Public recovery after explicit opt-in |
+|---|---|---|
+| 5 | Pune, 10 paneer biryanis. Zero biryanis at 19 open kitchens. Even 10 of the cheapest eligible portions cost ₹920, above the ₹400 profile cap. | Four Vada Pav for ₹368. Changed quantity and dish. |
+| 15 | Delhi, chicken biryani for two. Zero biryanis at 18 open kitchens. | Two Chicken Kathi Roll (Large) for ₹184. |
+| 20 | Mumbai, tree-nut exclusion, dessert under ₹150. Zero desserts at 18 open kitchens. | One Bhel Puri for ₹114. A savoury substitute. |
+| 29 | Pune, chicken biryani for two. Zero biryanis at 19 open kitchens. | Two Chicken Kathi Roll for ₹184. |
+| 34 | Hyderabad, tree-nut exclusion, dessert under ₹150. Zero desserts at 19 open kitchens. The cheapest eligible food cost ₹184. | No options at ₹150. The test user explicitly requested alternatives under ₹200. One Mysore Masala Dosa for ₹184. |
+
+Each recovery required an empty cart after the initial failure, a separate request to see alternatives, and a separate add action. The script stopped at an unconfirmed preview, cleared the synthetic cart and revoked the session. No revised request counted towards the exact score. The first three initial turns used Groq and the final two used SmolLM2.
+
+Case 5 also requests a check above ₹2,000. That branch is unreachable within ₹400. The separate public MCP rehearsal used a ₹2,500 Bengaluru profile with six D0001 portions. It observed a challenge at ₹2,058, supplied the second proof, rejected replay and cancelled the simulated order.
+
+### Public service
+
+- All 15 independent MCP checks passed before and after release. These do not reveal the organizers’ private tasks. The separate SDK verifier exercised all ten tools and received a 26-chunk Groq stream.
+- SSE tracking reconnected after acceptance and delivered all five states. The last arrived at 120.04 seconds.
+- A simultaneous Hinglish request returned eligible spicy dishes under ₹250 in guided mode with the provider marked unavailable. A following recommendation used SmolLM2 and showed the late-night context. Live weather influence was not demonstrated. The free service has one backup inference slot. During preflight a cold request also returned HTTP 502 before health recovered.
+- The same Hinglish request repeated in isolation streamed via Groq in 806 ms of server time. All three options were vegetarian, peanut-excluded, spice 4/5 and within ₹250.
+- Chromium journeys passed at 1366 × 850 and 390 × 844 including group ordering. The first browser launch did not trust the test environment proxy. The rerun used the verified proxy CA in a temporary browser trust store. Speech events were simulated.

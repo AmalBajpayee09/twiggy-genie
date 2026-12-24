@@ -8,8 +8,8 @@ Use a new browser profile and synthetic information. Start the app and model, th
 
 | Time | Action | What the judge can verify |
 |---|---|---|
-| 0:00–0:35 | Choose Bengaluru, vegetarian, ₹1,000 and peanut exclusion in the profile. Ask “Suggest a spicy dosa under ₹450, no peanuts.” | The trace shows tool calls, the response streams and prices match menu cards. |
-| 0:35–1:10 | Ask “Add the first”, then “Make it two”. Ask “Order chicken biryani”. | Quantity and totals change. The vegetarian rule blocks the conflicting dish. No order has been placed. |
+| 0:00–0:35 | Choose Bengaluru, vegetarian, ₹1,000 and peanut exclusion in the profile. Ask “Suggest a spicy dosa under ₹900, no peanuts.” | The trace shows tool calls, the response streams and prices match menu cards. |
+| 0:35–1:10 | Ask “Add the first”, then “Make it two”. Ask “Order chicken biryani”. | Quantity and totals change within the ₹900 cap. A ₹450 cap would correctly block two ₹272 portions. The vegetarian rule blocks the conflicting dish. No order has been placed. |
 | 1:10–1:50 | Type “checkout”. Read the address, ETA and total aloud. Click Yes once. Open Orders and refresh. | A fresh preview is required after a changed turn. Status survives refresh. Explain that the delivery and payments are simulated. |
 | 1:50–2:20 | In voice controls choose Hindi. Say “एक डोसा सुझाओ”. Inspect the editable text before sending. Try “Bhai kuch spicy khana suggest kar 250 ke andar”. | Voice and typing share the same tool path. Dictating “हाँ” alone cannot complete checkout. If speech is unsupported, demonstrate the text fallback and say so. |
 | 2:20–3:10 | Open Group. Set a budget, copy the invite into the private window and join with a different name. Have the friend add a dish, then review as host. Change quantity as the friend. | The host sees separate costs. The previous review clears. Only the host can request a fresh review. Check the first order’s updated status. |
@@ -36,3 +36,11 @@ Use a new browser profile and synthetic information. Start the app and model, th
 **How do you measure it?** The local evaluator inspects SQL rows. With APP_URL it checks persisted cart and order state through authenticated APIs. Neither path sends expected results to Genie. Software regressions, safety violations and task completion are separate metrics.
 
 **What did AI contribute?** Review the AI usage log and demonstrate a test yourself. Explain the code you actually inspected, the corrections you made and any unresolved limitations. Do not claim independent review you have not performed.
+
+## Practise the failure explanation
+
+Start with “chicken biryani for two” on a non-vegetarian Delhi profile. The supplied menu has no biryani in Delhi. The old fallback chose the cheapest food and lost the chicken preference. The revised search prioritises requested ingredients after all hard constraints and the portion count. It offers Chicken Kathi Roll and waits for “Show alternatives”. Only “Add the first” creates the preview. Neither response completes the original biryani request. Show the original failure and the separate recovery test.
+
+For the office request, distinguish the ten-portion floor (₹920 for any eligible dish) from the unavailable paneer biryani. A ₹400 profile cannot exercise the ₹2,000 challenge. Demonstrate the real challenge separately with six D0001 portions at ₹343 each on a ₹2,500 Bengaluru profile.
+
+The four-minute demonstration is practice for the longer individual walkthrough. Explain your own review of the code and the changes you checked. Disclose AI assistance and any untested paths. Do not claim manual testing you have not performed.

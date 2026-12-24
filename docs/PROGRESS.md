@@ -61,3 +61,5 @@ The revised README replaces the separate still panels with one 22.5-second deskt
 
 ### Judging review
 The local Qwen run in dec25-local.json scored 35/40 with no detected violations in the five tracked categories. A separate open-menu scan found no exact category matches for the five failures. Alternatives now favour requested ingredients within the affordable count. If a reduced total cannot buy anything, the follow-up requires a user-specified new budget and retains the existing cart ceiling. Rehearse with scripts/judging.mjs and scripts/recovery.mjs. Keep the original evaluator independent.
+
+Runtime f77876b deployed on the free service. The new recovery checks passed 5/5 on the public endpoint. The public SDK, 15 independent MCP checks, browser journeys and tracking passed. See EVALUATION.md for limitations and REQUIREMENTS_MATRIX.md for remaining owner tasks.
