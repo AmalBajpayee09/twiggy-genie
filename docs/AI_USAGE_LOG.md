@@ -48,3 +48,7 @@ GitHub initially separated two inline picture sources from the linked images. Ex
 ## 25 December IST · dish illustrations
 
 After the owner's report of repeated images, Codex implemented and tested the photo lookup. Image generation supplied six 3 × 3 menu sheets. Each is served locally as WebP. The photos are illustrative and do not establish ingredients, dietary safety or portion size. No catalogue or ordering rules changed.
+
+## 25 December IST · screenshot refresh
+
+Codex captured local guest sessions with Chromium and composited the new food cards into the existing 22.5-second README animation. The full-size screens use Guided action, so the response wording differs from the recorded SmolLM2 run.

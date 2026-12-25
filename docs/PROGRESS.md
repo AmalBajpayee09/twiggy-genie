@@ -83,3 +83,7 @@ The README follows a ₹272 order through the MCP architecture, confirmation and
 ## 25 December IST · menu photos
 
 The owner spotted repeated cuisine covers on different dishes. Discovery now uses the first matching dish in the filtered menu. Genie and menu cards use the same name-based lookup. The catalogue test checks every entry for missing or shared artwork across different dishes. Serving sizes of one recipe can share a photo. These are illustrations, not restaurant-supplied photos.
+
+## 25 December IST · README menu refresh
+
+Replayed the ₹272 guest flow at 1320 × 848 and 390 × 844 with Guided action. Updated the gallery and added Discover links. The original SmolLM2 loop keeps its dialogue and timing with refreshed food imagery. No application changes.

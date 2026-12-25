@@ -15,6 +15,7 @@
 
 <a href="https://twiggy-genie-amal09.onrender.com">
   <picture>
+    <source media="(max-width: 640px) and (prefers-reduced-motion: reduce)" srcset="docs/story/choice390.jpg">
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/story/choice1320.jpg">
     <img width="100%" src="docs/story/dinner.webp" alt="A guest types Spicy dosa under ₹400 on desktop. Genie streams three suggestions. On mobile the guest chooses a Mysore Masala Dosa, confirms ₹272 and follows the simulated order to Delivered.">
   </picture>
@@ -30,7 +31,9 @@ Twiggy Genie lets you order by chat or voice from **3,000 dishes across 120 rest
 | Desktop | [Home](docs/story/home1320.jpg) | [Results](docs/story/choice1320.jpg) | [Receipt](docs/story/bill1320.jpg) | [Route](docs/story/route1320.jpg) |
 | Mobile | [Home](docs/story/home390.jpg) | [Results](docs/story/choice390.jpg) | [Receipt](docs/story/bill390.jpg) | [Route](docs/story/route390.jpg) |
 
-[Watch the full-size loop](docs/story/dinner.webp). The 22.5-second edit joins two separate Chromium guest sessions on the local app with SmolLM2. We accelerated the simulator and added captions and tap indicators. The street illustrates order status. There is no rider GPS.
+Browse the illustrated menu in Discover on [desktop](docs/story/discover1320.jpg) or [mobile](docs/story/discover390.jpg).
+
+[Watch the full-size loop](docs/story/dinner.webp). The 22.5-second edit joins two separate Chromium guest sessions on the local app with SmolLM2. The food cards use the latest menu artwork. The full-size screenshots show separate Guided action sessions. We accelerated the simulator and added captions and tap indicators. The street illustrates order status. There is no rider GPS.
 
 </details>
 
