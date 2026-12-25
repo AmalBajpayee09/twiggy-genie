@@ -75,3 +75,7 @@ Local checks passed 45/45, with 29/29 commerce and agent checks on disposable Po
 ## 25 December IST · conversational audit
 
 [Release results](EVALUATION.md#judge-audit) cover 100 independent scenarios, two public 40-case runs, five opt-in recoveries and a separate walkthrough. Both Render services ran 191a6f5. Public regression coverage reached 100/100 after a prior 99/100 stress result. The original five infeasible tasks remain open. Both live browsers passed on desktop and mobile, and the MET Norway fallback appeared during an Open-Meteo rate limit.
+
+## 25 December IST · illustrated README
+
+The README follows a ₹272 order through the MCP architecture, confirmation and simulated delivery. The desktop and mobile SVG diagrams share the commerce path. Local Chromium checks at 390 and 1280 pixels verified source selection, frame changes and still alternatives. This documentation change leaves app behavior and benchmark results unchanged.
