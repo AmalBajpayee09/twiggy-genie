@@ -1,3 +1,4 @@
+import type { Photo } from "./photos.ts";
 import { Voice } from "./voice.tsx";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -125,7 +126,21 @@ export function Composer({ ask, busy }: { ask: Ask; busy: boolean }) {
     </form>
   );
 }
-export function Food({ cuisine }: { cuisine: string }) {
+export function Food({ cuisine, photo }: { cuisine: string; photo?: Photo }) {
+  if (photo) {
+    const { sheet, tile } = photo;
+    // Center each square tile within a 16:10 card, with a small bleed margin.
+    return (
+      <div
+        aria-hidden="true"
+        className="food"
+        style={{
+          backgroundImage: `url("/menu/${sheet}.webp")`,
+          backgroundPosition: `${[1.2, 50, 98.8][tile % 3]}% ${[8.4, 50, 91.6][Math.floor(tile / 3)]}%`,
+        }}
+      />
+    );
+  }
   return (
     <div
       aria-hidden="true"
@@ -135,16 +150,18 @@ export function Food({ cuisine }: { cuisine: string }) {
 }
 export function DishCard({
   item,
+  photo,
   ask,
   busy,
 }: {
   item: Pick;
+  photo: Photo | undefined;
   ask: Ask;
   busy: boolean;
 }) {
   return (
     <div className="dish">
-      <Food cuisine={item.cuisine} />
+      <Food cuisine={item.cuisine} photo={photo} />
       <div className="dishbody">
         <small className="rating">
           <Star size={12} fill="currentColor" />

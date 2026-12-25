@@ -211,7 +211,32 @@ try {
       await page.locator(".prompts button:enabled").first().waitFor();
       await click("Discover");
       await page.getByLabel("Search food").fill("Dosa");
+      const cover = page.locator(".restaurant .food").first();
+      await cover.waitFor();
+      assert.match(
+        await cover.evaluate((el) => getComputedStyle(el).backgroundImage),
+        /\/menu\/(south|specials)\.webp/,
+      );
       await page.locator(".restaurant").first().click();
+      await page
+        .locator(".dish .food")
+        .first()
+        .evaluate(async (el) => {
+          const image = new Image();
+          image.src = getComputedStyle(el).backgroundImage.slice(5, -2);
+          await image.decode();
+        });
+      if (process.env.SHOTS) {
+        await page.locator(".grid").evaluate(async (el) => {
+          await Promise.all(
+            el
+              .getAnimations({ subtree: true })
+              .filter((a) => a.effect?.getTiming().iterations === 1)
+              .map((a) => a.finished),
+          );
+        });
+        await shot("dishes");
+      }
       await page.locator(".dish .add").first().click();
       await page.locator(".receipt").waitFor();
       await click("Not now");

@@ -44,3 +44,7 @@ The first public retest exposed a login timeout. A redeployment interrupted two 
 25 December IST, README artwork. Codex reviewed the current architecture, retained the original desktop and mobile recording and drew the new SVG scenes. In a local Chromium preview, embedded SVGs kept moving under reduced motion. Explicit still sources fixed that check on both viewport sizes. The illustrated receipt and rider are explanations of simulated behavior. No new user recording or independent human review is claimed.
 
 GitHub initially separated two inline picture sources from the linked images. Explicit block wrappers keep the title and results sources with their respective images.
+
+## 25 December IST · dish illustrations
+
+After the owner's report of repeated images, Codex implemented and tested the photo lookup. Image generation supplied six 3 × 3 menu sheets. Each is served locally as WebP. The photos are illustrative and do not establish ingredients, dietary safety or portion size. No catalogue or ordering rules changed.

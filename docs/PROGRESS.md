@@ -79,3 +79,7 @@ Local checks passed 45/45, with 29/29 commerce and agent checks on disposable Po
 ## 25 December IST · illustrated README
 
 The README follows a ₹272 order through the MCP architecture, confirmation and simulated delivery. The desktop and mobile SVG diagrams share the commerce path. Local Chromium checks at 390 and 1280 pixels verified source selection, frame changes and still alternatives. This documentation change leaves app behavior and benchmark results unchanged.
+
+## 25 December IST · menu photos
+
+The owner spotted repeated cuisine covers on different dishes. Discovery now uses the first matching dish in the filtered menu. Genie and menu cards use the same name-based lookup. The catalogue test checks every entry for missing or shared artwork across different dishes. Serving sizes of one recipe can share a photo. These are illustrations, not restaurant-supplied photos.

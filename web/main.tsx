@@ -1,3 +1,4 @@
+import { withPhotos } from "./photos.ts";
 import { Group } from "./group.tsx";
 import { Users } from "lucide-react";
 import { speak } from "./voice.tsx";
@@ -590,14 +591,17 @@ function App() {
                     )}
                     {t === turns.at(-1) && t.items && (
                       <div className="cards">
-                        {t.items.map((item) => (
-                          <DishCard
-                            key={item.id}
-                            item={item}
-                            ask={ask}
-                            busy={busy}
-                          />
-                        ))}
+                        {withPhotos(t.items, (d) => d.name).map(
+                          ({ item, photo }) => (
+                            <DishCard
+                              photo={photo}
+                              key={item.id}
+                              item={item}
+                              ask={ask}
+                              busy={busy}
+                            />
+                          ),
+                        )}
                       </div>
                     )}
                   </div>
@@ -698,18 +702,21 @@ function App() {
                   Back to results
                 </button>
                 <div className="grid">
-                  {menu.dishes.map((d) => (
-                    <DishCard
-                      key={d.id}
-                      item={{
-                        ...d,
-                        restaurant: menu.name,
-                        cuisine: menu.cuisine,
-                      }}
-                      ask={ask}
-                      busy={disabled}
-                    />
-                  ))}
+                  {withPhotos(menu.dishes, (d) => d.name).map(
+                    ({ item: d, photo }) => (
+                      <DishCard
+                        photo={photo}
+                        key={d.id}
+                        item={{
+                          ...d,
+                          restaurant: menu.name,
+                          cuisine: menu.cuisine,
+                        }}
+                        ask={ask}
+                        busy={disabled}
+                      />
+                    ),
+                  )}
                 </div>
               </>
             ) : (
@@ -744,33 +751,36 @@ function App() {
                   </p>
                 ) : (
                   <div className="grid">
-                    {list.map((m) => (
-                      <button
-                        type="button"
-                        key={m.id}
-                        className="dish restaurant"
-                        onClick={() => choose(m)}
-                      >
-                        <Food cuisine={m.cuisine} />
-                        <div className="dishbody">
-                          <div className="between">
-                            <h3>{m.name}</h3>
-                            <small className="rating">
-                              <Star size={13} />
-                              {m.rating}
+                    {withPhotos(list, (m) => m.dishes[0].name).map(
+                      ({ item: m, photo }) => (
+                        <button
+                          type="button"
+                          key={m.id}
+                          className="dish restaurant"
+                          onClick={() => choose(m)}
+                        >
+                          <Food cuisine={m.cuisine} photo={photo} />
+                          <div className="dishbody">
+                            <div className="between">
+                              <h3>{m.name}</h3>
+                              <small className="rating">
+                                <Star size={13} />
+                                {m.rating}
+                              </small>
+                            </div>
+                            <p>
+                              {m.cuisine} · {m.distance_km} km
+                            </p>
+                            <small>
+                              From ₹{Math.min(...m.dishes.map((d) => d.price))}{" "}
+                              ·{" "}
+                              {Math.min(...m.dishes.map((d) => d.eta_minutes))}{" "}
+                              min+
                             </small>
                           </div>
-                          <p>
-                            {m.cuisine} · {m.distance_km} km
-                          </p>
-                          <small>
-                            From ₹{Math.min(...m.dishes.map((d) => d.price))} ·{" "}
-                            {Math.min(...m.dishes.map((d) => d.eta_minutes))}{" "}
-                            min+
-                          </small>
-                        </div>
-                      </button>
-                    ))}
+                        </button>
+                      ),
+                    )}
                   </div>
                 )}
               </>
