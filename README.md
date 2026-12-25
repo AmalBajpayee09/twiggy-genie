@@ -1,7 +1,11 @@
-<a href="https://twiggy-genie-amal09.onrender.com"><picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/story/titles-still.svg">
-  <img width="100%" src="docs/story/titles.svg" alt="Twiggy Genie • India AI Open • Conversational ordering">
-</picture></a>
+<p align="center">
+  <a href="https://twiggy-genie-amal09.onrender.com">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="docs/story/titles-still.svg">
+      <img width="100%" src="docs/story/titles.svg" alt="Twiggy Genie • India AI Open • Conversational ordering">
+    </picture>
+  </a>
+</p>
 
 <p align="center">
   <a href="https://twiggy-genie-amal09.onrender.com"><strong>Try the live demo ↗</strong></a>　 · 　<a href="#architecture">Architecture</a>　 · 　<a href="#test-results">Test results</a>　 · 　<a href="#run-locally">Run locally</a>
@@ -71,10 +75,14 @@ Close the tab and come back. The simulator uses the order timestamp and database
 
 ## Test results
 
-<a href="docs/EVALUATION.md#judge-audit"><picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/story/results-still.svg">
-  <img width="100%" src="docs/story/results.svg" alt="35 of 40 supplied requests, 100 of 100 custom scenarios and 15 of 15 independent MCP checks passed.">
-</picture></a>
+<p align="center">
+  <a href="docs/EVALUATION.md#judge-audit">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="docs/story/results-still.svg">
+      <img width="100%" src="docs/story/results.svg" alt="35 of 40 supplied requests, 100 of 100 custom scenarios and 15 of 15 independent MCP checks passed.">
+    </picture>
+  </a>
+</p>
 
 Both public runs fulfilled **35 of 40** supplied requests. Five hit a menu or budget constraint. All five reached a preview after the guest changed the request. Those revisions stay outside the original score.
 
