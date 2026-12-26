@@ -1,6 +1,13 @@
 import { useState } from "react";
 import { X, ChevronRight, LogOut } from "lucide-react";
-import { api, cities, readError, type Profile, type Memory } from "./api.ts";
+import {
+  api,
+  clearAccountSession,
+  cities,
+  readError,
+  type Profile,
+  type Memory,
+} from "./api.ts";
 type Props = {
   profile: Profile;
   memory?: Memory;
@@ -42,7 +49,7 @@ export function Account({
         );
         const previous = sessionStorage.getItem("token");
         if (previous) await api("auth/logout", {}).catch(() => {});
-        sessionStorage.clear();
+        clearAccountSession();
         sessionStorage.setItem("token", r.token);
         location.reload();
       }
@@ -312,7 +319,7 @@ export function Account({
             className="link"
             onClick={async () => {
               await api("auth/logout", {}).catch(() => {});
-              sessionStorage.clear();
+              clearAccountSession();
               location.reload();
             }}
           >

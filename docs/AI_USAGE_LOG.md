@@ -56,3 +56,7 @@ Codex captured local guest sessions with Chromium and composited the new food ca
 ## 26 December IST · voice controls
 
 The owner reconfirmed physical microphone input and speaker output. Codex checked the README gallery and sampled the animation, captured the live voice panel at two viewport sizes, and clarified earlier test notes. The screenshots show the controls. They do not record audio.
+
+## 26 December IST · opening regression
+
+Codex reproduced the timeout with Playwright tracing, deferred WebGL setup, retained the intro flag across account transitions and separated manual dismissal checks from automatic playback. The original desktop and mobile flow passed after deferring scene setup. The browser trace also showed the opening intercepting clicks after sign-up, which prompted the session fix.

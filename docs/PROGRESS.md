@@ -91,3 +91,9 @@ Replayed the ₹272 guest flow at 1320 × 848 and 390 × 844 with Guided action.
 ## 26 December IST · voice documentation
 
 The owner reconfirmed microphone and speaker operation on their device. The voice demo now explains permissions and optional read-aloud, with live desktop and mobile screenshots. The first two local browser journeys timed out clicking Skip intro before reaching the voice tests. Isolated simulated dictation and read-aloud checks passed at 1366 and 390 pixels with reduced motion. No runtime code changed.
+
+## 26 December IST · intro dismissal
+
+The original mobile test found Skip intro, but the 3.5-second timer detached it during Playwright's click checks. The hero now waits for the opening to finish before loading its WebGL scene. Login, logout and session expiry keep the tab's intro flag while clearing account data. The original cloche, fade, timing and reduced-motion rules are unchanged.
+
+The manual tests pause the page clock so automatic dismissal cannot pass a broken button. They exercise touch, mouse and Escape. The full desktop journey retains the normal clock, and the mobile journey uses reduced motion. The suite checks that account changes do not replay the intro.

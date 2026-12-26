@@ -1,32 +1,32 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Sparkles, CookingPot, Bike, MapPin } from "lucide-react";
 
-export function Overture() {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const [visible, setVisible] = useState(
-    () =>
-      !location.hash.startsWith("#join=") &&
-      !sessionStorage.getItem("twiggy-intro") &&
-      !matchMedia("(prefers-reduced-motion: reduce)").matches,
+export function shouldShowIntro() {
+  return (
+    !location.hash.startsWith("#join=") &&
+    !sessionStorage.getItem("twiggy-intro") &&
+    !matchMedia("(prefers-reduced-motion: reduce)").matches
   );
+}
+
+export function Overture({ dismiss }: { dismiss: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    if (!visible) return;
     const el = dialog.current;
     sessionStorage.setItem("twiggy-intro", "1");
     el?.showModal();
-    const timer = setTimeout(() => setVisible(false), 3500);
+    const timer = setTimeout(dismiss, 3500);
     return () => {
       clearTimeout(timer);
       el?.close();
     };
-  }, [visible]);
-  if (!visible) return null;
+  }, [dismiss]);
   return (
     <dialog
       ref={dialog}
       className="overture"
       aria-label="Welcome to Twiggy Genie"
-      onCancel={() => setVisible(false)}
+      onCancel={dismiss}
     >
       <div className="opening">
         <div className="service" aria-hidden="true">
@@ -45,7 +45,7 @@ export function Overture() {
         <div className="openingline">From craving to doorstep</div>
         <div className="meter" />
       </div>
-      <button type="button" className="skip" onClick={() => setVisible(false)}>
+      <button type="button" className="skip" onClick={dismiss}>
         Skip intro <ArrowUpRight size={16} />
       </button>
     </dialog>

@@ -92,6 +92,13 @@ export async function waitForKitchen(signal: AbortSignal) {
   }
   throw Error("The kitchen is still waking up. Please retry.");
 }
+// The opening belongs to this tab. No account data survives a session change.
+export function clearAccountSession() {
+  const seen = sessionStorage.getItem("twiggy-intro") === "1";
+  sessionStorage.clear();
+  if (seen) sessionStorage.setItem("twiggy-intro", "1");
+}
+
 export async function api<T>(
   path: string,
   body?: object,
@@ -117,7 +124,7 @@ export async function api<T>(
       token &&
       sessionStorage.getItem("token") === token
     ) {
-      sessionStorage.clear();
+      clearAccountSession();
       location.reload();
     }
     throw Error(code.replaceAll("_", " ").toLowerCase());

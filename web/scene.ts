@@ -186,12 +186,7 @@ export function garnish(canvas: HTMLCanvasElement) {
   window.addEventListener("pointermove", move);
   function draw(now: number) {
     frame = requestAnimationFrame(draw);
-    if (
-      now - last < 32 ||
-      document.querySelector(".overture") ||
-      canvas.getBoundingClientRect().bottom < 0
-    )
-      return;
+    if (now - last < 32 || canvas.getBoundingClientRect().bottom < 0) return;
     if (!origin) origin = now;
     last = now;
     const t = (now - origin) / 1000;

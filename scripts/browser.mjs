@@ -61,23 +61,40 @@ try {
   } finally {
     await cold.close();
   }
-  for (const action of ["skip", "escape"]) {
+  for (const [width, height, action] of [
+    [390, 844, "tap"],
+    [1366, 850, "click"],
+    [390, 844, "escape"],
+  ]) {
     const intro = await browser.newPage({
-      viewport: { width: 390, height: 844 },
+      viewport: { width, height },
+      hasTouch: action === "tap",
       reducedMotion: "no-preference",
     });
     try {
+      // Freeze auto-dismissal during manual checks. A broken handler must fail
+      // even if Playwright takes longer than the intro to dispatch the input.
+      const start = new Date("2026-01-01T00:00:00Z");
+      await intro.clock.install({ time: start });
+      await intro.clock.pauseAt(new Date(start.getTime() + 60000));
       await intro.goto(site, { waitUntil: "domcontentloaded", timeout: 90000 });
       const skip = intro.getByRole("button", { name: "Skip intro" });
       await skip.waitFor();
-      const start = Date.now();
-      if (action === "skip") await skip.click({ timeout: 2750 });
+      await intro.locator(".overture").evaluate((el) => {
+        for (const animation of el.getAnimations({ subtree: true }))
+          animation.pause();
+      });
+      assert.equal(
+        await intro.locator(".art canvas").getAttribute("width"),
+        null,
+      );
+      if (action === "tap") await skip.tap();
+      else if (action === "click") await skip.click();
       else await intro.keyboard.press("Escape");
       await intro
         .locator(".overture")
-        .waitFor({ state: "detached", timeout: 2000 });
-      assert.ok(Date.now() - start < 3000);
-      console.log("Opening dismissed", action);
+        .waitFor({ state: "detached", timeout: 5000 });
+      console.log("Opening dismissed", width, action);
     } finally {
       await intro.close();
     }
@@ -189,6 +206,7 @@ try {
         .filter({ hasText: "Asha" })
         .waitFor({ state: "attached" });
       await page.locator(".prompts button:enabled").first().waitFor();
+      assert.equal(await page.locator(".overture").count(), 0);
       await click("Bengaluru");
       assert.equal(await button("peanut").getAttribute("aria-pressed"), "true");
       await click("Sign out");
@@ -197,6 +215,7 @@ try {
         .filter({ hasText: "Sign in" })
         .waitFor({ state: "attached" });
       await page.locator(".prompts button:enabled").first().waitFor();
+      assert.equal(await page.locator(".overture").count(), 0);
       await click("Sign in");
       await page.getByLabel("Email").fill(email);
       await page.getByLabel("Password").fill(password);
@@ -209,6 +228,7 @@ try {
         .filter({ hasText: "Asha" })
         .waitFor({ state: "attached" });
       await page.locator(".prompts button:enabled").first().waitFor();
+      assert.equal(await page.locator(".overture").count(), 0);
       await click("Discover");
       await page.getByLabel("Search food").fill("Dosa");
       const cover = page.locator(".restaurant .food").first();

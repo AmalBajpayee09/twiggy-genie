@@ -44,7 +44,7 @@ export function Logo() {
     </svg>
   );
 }
-export function Art() {
+export function Art({ opening }: { opening: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [motion, set] = useState(
     !matchMedia("(prefers-reduced-motion: reduce)").matches,
@@ -52,7 +52,8 @@ export function Art() {
   useEffect(() => {
     let live = true;
     let end: (() => void) | undefined;
-    if (motion)
+    // Keep WebGL setup off the main thread's critical path during the intro.
+    if (motion && !opening)
       import("./scene.ts")
         .then((m) => {
           if (live && ref.current) end = m.garnish(ref.current);
@@ -62,7 +63,7 @@ export function Art() {
       live = false;
       end?.();
     };
-  }, [motion]);
+  }, [motion, opening]);
   return (
     <div className={motion ? "art playing" : "art"}>
       <div className="orbit">

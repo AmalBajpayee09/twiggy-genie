@@ -54,7 +54,7 @@ import { Account } from "./account.tsx";
 import type { ChatRequest } from "../src/genie.ts";
 import type { Tool } from "../src/contracts.ts";
 import "./style.css";
-import { Overture, Journey } from "./story.tsx";
+import { Overture, Journey, shouldShowIntro } from "./story.tsx";
 import "./cinema.css";
 type Preview = Data<"preview_order"> & { high_value_ack?: string };
 const initial: Profile = {
@@ -69,6 +69,8 @@ const initial: Profile = {
 };
 const nav = ["Genie", "Discover", "Orders", "Group"];
 function App() {
+  const [opening, setOpening] = useState(shouldShowIntro);
+  const dismissIntro = useCallback(() => setOpening(false), []);
   const [page, go] = useState(
       location.hash.startsWith("#join=") ? "Group" : "Genie",
     ),
@@ -312,7 +314,7 @@ function App() {
   ];
   return (
     <>
-      <Overture />
+      {opening && <Overture dismiss={dismissIntro} />}
       <header>
         <div className="wrap top">
           <button
@@ -403,7 +405,7 @@ function App() {
         {page === "Genie" && (
           <>
             <section className="hero">
-              <Art />
+              <Art opening={opening} />
               <div className="intro">
                 <div className="eyebrow">
                   <span className="streak" />
