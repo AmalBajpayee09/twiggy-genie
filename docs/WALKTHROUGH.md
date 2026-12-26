@@ -2,7 +2,7 @@
 
 ## Before the clock starts
 
-Use a new browser profile and synthetic information. Start the app and model, then run `npm run verify` against the intended origin. It should report ten tools, a rejected replay and multiple model chunks. If it reports basic mode, disclose the outage and restore inference before demonstrating streaming. Confirm the microphone works in advance. Open a second private session for a friend and keep the evaluation report handy.
+Use a new browser profile and synthetic information. Start the app and model, then run `npm run verify` against the intended origin. It should report ten tools, a rejected replay and multiple model chunks. If it reports basic mode, disclose the outage and restore inference before demonstrating streaming. Check [voice controls](../README.md#voice-demo) on the presentation device. Enable Read replies before sending a message and allow microphone access when prompted. Open a second private session for a friend and keep the evaluation report handy.
 
 ## Four-minute demo
 
@@ -11,7 +11,7 @@ Use a new browser profile and synthetic information. Start the app and model, th
 | 0:00–0:35 | Choose Bengaluru, vegetarian, ₹1,000 and peanut exclusion in the profile. Ask “Suggest a spicy dosa under ₹900, no peanuts.” | The trace shows tool calls, the response streams and prices match menu cards. |
 | 0:35–1:10 | Ask “Add the first”, then “Make it two”. Ask “Order chicken biryani”. | Quantity and totals change within the ₹900 cap. A ₹450 cap would correctly block two ₹272 portions. The vegetarian rule blocks the conflicting dish. No order has been placed. |
 | 1:10–1:50 | Type “checkout”. Read the address, ETA and total aloud. Click Yes once. Open Orders and refresh. | A fresh preview is required after a changed turn. Status survives refresh. Explain that the delivery and payments are simulated. |
-| 1:50–2:20 | In voice controls choose Hindi. Say “एक डोसा सुझाओ”. Inspect the editable text before sending. Try “Bhai kuch spicy khana suggest kar 250 ke andar”. | Voice and typing share the same tool path. Dictating “हाँ” alone cannot complete checkout. If speech is unsupported, demonstrate the text fallback and say so. |
+| 1:50–2:20 | In Voice controls choose Hindi, enable Read replies and tap Record. Say “एक डोसा सुझाओ”. Review the transcript, tap Send and listen. Try “Bhai kuch spicy khana suggest kar 250 ke andar”. | Voice and typing share the same tool path. Dictating “हाँ” alone cannot complete checkout. If speech is unsupported, demonstrate the text fallback and say so. |
 | 2:20–3:10 | Open Group. Set a budget, copy the invite into the private window and join with a different name. Have the friend add a dish, then review as host. Change quantity as the friend. | The host sees separate costs. The previous review clears. Only the host can request a fresh review. Check the first order’s updated status. |
 | 3:10–4:00 | Show the verification terminal and evaluation report. Inspect one successful trace and cases 5 and 15. | Explain how the test used fresh profiles and how the runner records a refusal separately from completing the requested order. |
 

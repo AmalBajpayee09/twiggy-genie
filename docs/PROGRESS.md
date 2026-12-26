@@ -14,7 +14,7 @@ Local commits e33ba68 and 305daf2 cover commerce and the second database test ru
 Implemented local Qwen search and streaming, multi-turn ordering over authenticated MCP, interactive 3D scenes, profile and cart controls, live simulated order updates and resettable preferences. See EVALUATION.md for repeatable checks. Next up are the official 40 intents, bonus features and deployment verification. Plan separate capacity for inference when hosting. No unattended execution scheduled.
 
 ## Day 4 scope · 23 Dec IST
-Voice controls, common Hindi and Hinglish inputs, group ordering, contextual ranking and all 40 official evaluations are implemented. Five cases remain unmet. See EVALUATION.md. Public hosting, remote MCP checks, physical audio testing and deployed re-evaluation remain pending. No paid services provisioned.
+Voice controls, common Hindi and Hinglish inputs, group ordering, contextual ranking and all 40 official evaluations are implemented. Five cases remain unmet. See EVALUATION.md. Public hosting, remote MCP checks, physical audio testing and deployed re-evaluation were pending at this stage. No paid services provisioned.
 
 ## Day 5 scope · 24 Dec IST
 
@@ -47,12 +47,12 @@ The first visit per tab plays a 3.5 second opening. Skip, Escape, reduced motion
 
 ### 24 December IST · live release 7bc1f45
 
-The live skip and Escape tests passed with the stationary control. The public evaluation scored 35/40 on all three runs. The paced run used Groq in 31 cases and fell back in cases 37, 38 and 40. Six clarification cases needed no inference. After the run the MCP checks passed, but provider throttling prevented another model stream. Before judging, check the account's remaining free quota and rerun npm run verify. See EVALUATION.md for the raw results. Review eligibility and the five unmet requests with the owner. Physical speech and independent human review remain outstanding.
+The live skip and Escape tests passed with the stationary control. The public evaluation scored 35/40 on all three runs. The paced run used Groq in 31 cases and fell back in cases 37, 38 and 40. Six clarification cases needed no inference. After the run the MCP checks passed, but provider throttling prevented another model stream. Before judging, check the account's remaining free quota and rerun npm run verify. See EVALUATION.md for the raw results. Review eligibility and the five unmet requests with the owner. Physical speech and independent human review were pending at this stage.
 
 ### Independent fallback
 
 - The Groq adapter now routes throttled, missing-key, invalid-plan and interrupted requests to a private CPU model. Local PostgreSQL checks passed 28/28. The real backup generated multiple deltas during simulated failures, including continuation after a partial sentence. The original intent criteria are unchanged.
-- Deployed f1709ad and observed a real Groq throttle complete on SmolLM2. Browser, SDK, recovery and tracking checks passed. Both public runs scored 35/40 with 34 backup cases each. See EVALUATION.md for the five remaining menu constraints and CPU latency. Physical voice and independent review remain outstanding.
+- Deployed f1709ad and observed a real Groq throttle complete on SmolLM2. Browser, SDK, recovery and tracking checks passed. Both public runs scored 35/40 with 34 backup cases each. See EVALUATION.md for the five remaining menu constraints and CPU latency. Physical voice and independent review were pending at this stage.
 
 ### 25 December IST · README
 The README follows a ₹272 dosa from discovery through simulated delivery. Local guest captures cover four screens at each viewport. The illustrated walkthrough is separate from the public benchmark. No runtime changes.
@@ -87,3 +87,7 @@ The owner spotted repeated cuisine covers on different dishes. Discovery now use
 ## 25 December IST · README menu refresh
 
 Replayed the ₹272 guest flow at 1320 × 848 and 390 × 844 with Guided action. Updated the gallery and added Discover links. The original SmolLM2 loop keeps its dialogue and timing with refreshed food imagery. No application changes.
+
+## 26 December IST · voice documentation
+
+The owner reconfirmed microphone and speaker operation on their device. The voice demo now explains permissions and optional read-aloud, with live desktop and mobile screenshots. The first two local browser journeys timed out clicking Skip intro before reaching the voice tests. Isolated simulated dictation and read-aloud checks passed at 1366 and 390 pixels with reduced motion. No runtime code changed.

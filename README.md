@@ -23,6 +23,8 @@
 
 Twiggy Genie lets you order by chat or voice from **3,000 dishes across 120 restaurants in six cities**. Try “Bhai, kuch spicy ₹250 ke andar” or invite friends to a shared cart. The free server may take a minute to wake. You can type while you wait. Orders and deliveries are simulated.
 
+**[Try voice ordering](#voice-demo)** · Microphone input and spoken replies tested on a physical device.
+
 <details>
 <summary>Full-size screens and recording notes</summary>
 
@@ -214,14 +216,24 @@ See [all ten tools and consent flow](docs/MCP_TOOLS.md). An explicit request can
 
 </details>
 
+### Voice demo
+
+[View desktop controls](docs/story/voice1320.jpg) · [View mobile controls](docs/story/voice390.jpg)
+
+1. Open the [live app](https://twiggy-genie-amal09.onrender.com) in a browser with speech support. Tap the microphone beside the message box.
+2. Choose **English** or **Hindi** and turn on **Read replies**. Spoken replies are off by default.
+3. Tap **Record**, allow microphone access and say “Suggest a spicy dosa under 400 rupees.” Review the text, then tap **Send** to hear Genie’s reply.
+
+The project owner tested dictation and speaker playback on a physical device. [Automated browser checks](scripts/browser.mjs) simulate both speech events. A dictated “yes” still needs a separate confirmation.
+
+If recording fails, check microphone access for this site and the selected input device. If you see a reply but hear nothing, check **Read replies**, tab audio and the speaker volume. If the browser lacks speech support, you can keep typing in the same chat. Your browser may process speech remotely.
+
 <details>
-<summary><strong>Guest access, motion controls, voice and group orders</strong></summary>
+<summary><strong>Guest access, motion controls and group orders</strong></summary>
 
-## Try the four bonus features
+## Recommendations and group orders
 
-Ask by voice in Hinglish, review the transcript and listen to the reply. Ask “Recommend something” to see suggestions for the current meal period, with weather adjustments during rain or heat when data is available. Share a Group link so a friend can add their own dish before the host confirms.
-
-The owner verified a physical microphone and speaker. Browser tests simulate speech events. A new site may ask for microphone permission again.
+Ask “Recommend something” to see suggestions for the current meal period, with weather adjustments during rain or heat when data is available. Share a Group link so a friend can add their own dish before the host confirms.
 
 ## The first visit
 
@@ -237,7 +249,7 @@ Use Guest for an isolated demo without a shared password. For login testing, cre
 
 ## Voice, recommendations and group orders
 
-After upgrading, stop the app, rerun `npm run seed`, build and restart. Use the microphone button in a secure context (localhost or HTTPS), choose English or Hindi and tap Record. Check the editable transcript before sending. Dictated confirmations require a separate button press. Read replies is optional. Speech support depends on the browser and OS. Browser speech services may process audio remotely. Use the keyboard when unavailable. Examples include “Bhai kuch spicy khana suggest kar 250 ke andar”, “पहला जोड़ो” and “Do kar de, lekin peanut bilkul nahi hona chahiye”. Language support covers common food terms and phrasings. Complex sentences may need clarification.
+For local upgrades, stop the app, run `npm run seed`, build and restart. Use [voice controls](#voice-demo) on localhost or HTTPS. Examples include “Bhai kuch spicy khana suggest kar 250 ke andar”, “पहला जोड़ो” and “Do kar de, lekin peanut bilkul nahi hona chahiye”. Language support covers common food terms and phrasings. Complex sentences may need clarification.
 
 General suggestions rank eligible items using Indian meal periods, previous orders, ETA and city-level conditions from [Open-Meteo](https://open-meteo.com/). If Open-Meteo is unavailable, the server summarizes the current hourly [MET Norway forecast](https://api.met.no/weatherapi/locationforecast/2.0/documentation) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The chat waits up to 1.5 seconds for city context, then uses the meal period and preferences. A later reading can still populate the cache. Set WEATHER=off to disable external weather calls. No account identifiers or delivery addresses go to the weather provider.
 
